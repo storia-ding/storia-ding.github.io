@@ -1,0 +1,59 @@
+/* Shared themes for every app in Storia Lab.
+ * Colours come in two forms: --c1 for plain use, --c1r ("r,g,b") for rgba(var(--c1r),alpha).
+ * Default theme is "daylight" (cream + vermilion). Switch is injected by theme.js.
+ * Surface tokens: --tint (r,g,b of lines/panels), --well (input background), --glow (0..1 multiplier
+ * for neon shadows), --shadow (panel drop shadow), --scan-bg (behind scanned images).
+ */
+:root[data-theme="ember"] {
+  --bg: #0e0605;
+  --bg2: #1a0907;
+  --fg: #fff1e8;
+  --soft: #b8968c;
+  --pen: #ffe2b8;
+  --c1: #ff5a36; --c1r: 255, 90, 54;    /* vermilion: main accent */
+  --c2: #ff2e63; --c2r: 255, 46, 99;    /* crimson rose */
+  --c3: #ffc048; --c3r: 255, 192, 72;   /* sun gold */
+  --tint: 255, 255, 255; --well: rgba(0, 0, 0, .25); --glow: 1; --shadow: rgba(0, 0, 0, .8); --scan-bg: #000; --ui: rgba(0, 0, 0, .35);
+}
+:root[data-theme="aurora"] {
+  --bg: #05060d;
+  --bg2: #120826;
+  --fg: #eef0ff;
+  --soft: #8b90b8;
+  --pen: #ffd08a;
+  --c1: #5cf3ff; --c1r: 92, 243, 255;
+  --c2: #b56bff; --c2r: 181, 107, 255;
+  --c3: #ffb35c; --c3r: 255, 179, 92;
+  --tint: 255, 255, 255; --well: rgba(0, 0, 0, .25); --glow: 1; --shadow: rgba(0, 0, 0, .8); --scan-bg: #000; --ui: rgba(0, 0, 0, .35);
+}
+:root,
+:root[data-theme="daylight"] {
+  --bg: #fff6ee;
+  --bg2: #ffdcc4;                        /* dawn blush at the top */
+  --fg: #2b140c;
+  --soft: #8a6355;
+  --pen: #5a2614;
+  --c1: #d9381e; --c1r: 217, 56, 30;    /* deep vermilion, readable on cream */
+  --c2: #d61f55; --c2r: 214, 31, 85;
+  --c3: #c77d00; --c3r: 199, 125, 0;
+  --tint: 70, 30, 12; --well: rgba(255, 255, 255, .75); --glow: .22; --shadow: rgba(140, 60, 20, .22); --scan-bg: #fff; --ui: rgba(255, 255, 255, .65);
+}
+
+.theme-switch {
+  position: fixed; top: 14px; right: 14px; z-index: 50;
+  display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px;
+  background: var(--ui); border: 1px solid rgba(var(--tint), .14);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  font: 13px/1 "Space Grotesk", system-ui, sans-serif;
+}
+.theme-switch button {
+  display: inline-flex; align-items: center; gap: 7px; min-height: 34px; padding: 0 12px;
+  border: 0; border-radius: 999px; background: transparent; color: var(--soft); cursor: pointer; font: inherit;
+}
+.theme-switch button[aria-pressed="true"] { background: rgba(var(--tint), .1); color: var(--fg); }
+.theme-switch button:focus-visible { outline: 2px solid var(--c1); outline-offset: 2px; }
+.theme-switch i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.theme-switch [data-t="ember"] i { background: linear-gradient(135deg, #ffc048, #ff5a36 50%, #ff2e63); box-shadow: 0 0 8px #ff5a36; }
+.theme-switch [data-t="daylight"] i { background: radial-gradient(circle at 35% 35%, #fff6ee, #ffc048 45%, #d9381e); box-shadow: 0 0 6px rgba(217, 56, 30, .5); }
+.theme-switch [data-t="aurora"] i { background: linear-gradient(135deg, #5cf3ff, #b56bff); box-shadow: 0 0 8px #5cf3ff; }
+@media (max-width: 520px) { .theme-switch span { display: none; } .theme-switch button { padding: 0 10px; } }

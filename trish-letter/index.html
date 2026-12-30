@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trish Letter · storia-ding</title>
+<meta name="description" content="Trish Letter: a hand-drawn script of 26 symbols. English to Trish Letter, Trish Letter to English, image scanning and a free TTF font.">
+<link rel="stylesheet" href="../assets/theme.css?v=3">
+<script src="../assets/theme.js?v=3"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=16">
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+
+<header class="wrap top">
+  <a class="back" href="../">← Storia Lab</a>
+  <div class="eyebrow">app 01 · script</div>
+  <h1>Trish Letter</h1>
+  <p class="lead">26 hand-drawn symbols, one for each letter A to Z. Type English and it becomes Trish Letter; drop in a picture of the symbols and get the English back.</p>
+  <div class="sig tt" aria-label="trish letter">trish letter</div>
+</header>
+
+<main class="wrap">
+  <div class="tabs" role="tablist" aria-label="Tools">
+    <button role="tab" id="tab-enc" aria-controls="pane-enc" aria-selected="true">English → Trish</button>
+    <button role="tab" id="tab-dec" aria-controls="pane-dec" aria-selected="false">Trish → English</button>
+    <button role="tab" id="tab-img" aria-controls="pane-img" aria-selected="false">Image → English</button>
+  </div>
+
+  <!-- English → Trish -->
+  <section class="panel" id="pane-enc" role="tabpanel" aria-labelledby="tab-enc">
+    <div class="grid2">
+      <div>
+        <label for="src">Type English (numbers and punctuation stay as they are)</label>
+        <textarea id="src" spellcheck="false">possessiveness</textarea>
+      </div>
+      <div>
+        <label>In Trish Letter</label>
+        <div class="out tt" id="out" aria-live="polite"></div>
+      </div>
+    </div>
+    <div class="row">
+      <span class="seg" role="group" aria-label="Image style">
+        <button class="chip" data-style="paper" aria-pressed="true">Paper</button>
+        <button class="chip" data-style="night" aria-pressed="false">Neon</button>
+        <button class="chip" data-style="clear" aria-pressed="false">Transparent</button>
+      </span>
+      <button class="btn main" id="saveImg">Save as image</button>
+      <button class="btn" id="copy">Copy English</button>
+      <span class="note" id="msg" role="status"></span>
+    </div>
+  </section>
+
+  <!-- Trish → English (keyboard) -->
+  <section class="panel" id="pane-dec" role="tabpanel" aria-labelledby="tab-dec" hidden>
+    <label>Your symbols <span class="kbdhint"><kbd>A</kbd>–<kbd>Z</kbd> on your keyboard works too</span></label>
+    <div class="typed tt" id="typed"></div>
+    <label>In English</label>
+    <div class="decoded" id="decoded" aria-live="polite"></div>
+    <div class="keys" id="keys"></div>
+    <div class="row">
+      <button class="btn" id="clear">Clear</button>
+      <button class="btn" id="copyDec">Copy English</button>
+      <span class="note" id="msgDec" role="status"></span>
+    </div>
+  </section>
+
+  <!-- Image → English -->
+  <section class="panel" id="pane-img" role="tabpanel" aria-labelledby="tab-img" hidden>
+    <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose or drop an image">
+      <input type="file" id="file" accept="image/*" hidden>
+      <div class="drop-in">
+        <div class="tt big" aria-hidden="true">scan</div>
+        <b>Drop an image here, or click to choose one</b>
+        <span class="note">You can also paste (⌘V / Ctrl+V). Images saved from this page read best; for handwriting, shoot straight on against a plain background.</span>
+      </div>
+    </div>
+    <div class="scan" id="scan" hidden>
+      <div class="scanview"><canvas id="scanCanvas"></canvas><div class="beam" id="beam"></div></div>
+      <div>
+        <label>Recognised English</label>
+        <div class="decoded" id="imgOut" aria-live="polite"></div>
+        <p class="note" id="imgInfo"></p>
+        <div class="row">
+          <button class="btn" id="copyImg">Copy English</button>
+          <button class="btn" id="toEnc">Edit in English → Trish</button>
+          <button class="btn" id="again">Try another</button>
+          <span class="note" id="msgImg" role="status"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+
+<section class="dl">
+  <div class="wrap dlgrid">
+    <div>
+      <h2>Get the font</h2>
+      <p>Install it, then pick “Trish Letter” anywhere you can choose a font (Word, Pages, Notes, Photoshop…). Type English on a normal keyboard and it shows up in Trish Letter. Upper and lower case use the same symbol.</p>
+      <ol>
+        <li>Mac: double-click the .ttf file and click “Install Font”.</li>
+        <li>Windows: right-click the .ttf file and choose “Install”.</li>
+        <li>People without the font only see English, so send images when sharing.</li>
+      </ol>
+      <div class="row">
+        <a class="btn main" href="../assets/fonts/TrishLetter.ttf" download="TrishLetter.ttf">Download TrishLetter.ttf</a>
+        <span class="note">39 KB · TrueType</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="wrap foot"><a href="../">Storia Lab</a></footer>
+
+<script src="recognize.js?v=16"></script>
+<script src="app.js?v=16"></script>
+</body>
+</html>
