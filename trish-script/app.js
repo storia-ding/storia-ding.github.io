@@ -1,6 +1,6 @@
 (function () {
   const $ = id => document.getElementById(id);
-  const FONT = '"Trish Letter"';
+  const FONT = '"Trish Script"';
   const LETTERS = "abcdefghijklmnopqrstuvwxyz";
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const flash = (el, t) => { el.textContent = t; clearTimeout(el._t); el._t = setTimeout(() => el.textContent = "", 2200); };
@@ -85,7 +85,7 @@
     });
     // filename: short hash of text + style, so the English never shows in the filename
     const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(style + "\n" + text));
-    const name = "trish-letter-" + [...new Uint8Array(digest).slice(0, 3)].map(v => v.toString(16).padStart(2, "0")).join("") + ".png";
+    const name = "trish-script-" + [...new Uint8Array(digest).slice(0, 3)].map(v => v.toString(16).padStart(2, "0")).join("") + ".png";
     cv.toBlob(b => {
       const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = name;
       document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);

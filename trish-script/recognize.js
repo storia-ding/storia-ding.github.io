@@ -1,11 +1,11 @@
-/* Trish Letter image recognizer — runs fully in the browser, nothing is uploaded.
+/* Trish Script image recognizer — runs fully in the browser, nothing is uploaded.
  * Steps: grayscale → Otsu threshold → split lines (row projection) → split columns
  * (column projection) → dynamic programming picks how to group column pieces into
  * glyphs (a glyph may have up to 3 separate strokes side by side) by matching each
  * group against templates rendered from the font. Exposed as window.TT.
  */
 (function () {
-  const FONT = "Trish Letter";
+  const FONT = "Trish Script";
   const LETTERS = "abcdefghijklmnopqrstuvwxyz";
   const S = 32;           // feature grid size
   const MAX_SIDE = 1600;  // downscale big photos first
