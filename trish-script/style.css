@@ -1,4 +1,4 @@
-@font-face{font-family:"Trish Script";src:url(../assets/fonts/TrishScript.ttf) format("truetype");font-display:block}
+@font-face{font-family:"Trish Script";src:url(../assets/fonts/TrishScript.ttf?v=2) format("truetype");font-display:block}
 :root{--panel:rgba(var(--tint),.045);--line:rgba(var(--tint),.12)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
