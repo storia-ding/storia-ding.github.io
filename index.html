@@ -109,10 +109,10 @@ const cv=document.getElementById('sky'),x=cv.getContext('2d');let W,H,P=[];
 let C;const readC=()=>C=['--c1','--c2','--c3'].map(Theme.rgb);readC();addEventListener('themechange',()=>{readC();if(reduce)draw()});
 const L="abcdefghijklmnopqrstuvwxyz";
 function size(){W=cv.width=innerWidth*devicePixelRatio;H=cv.height=innerHeight*devicePixelRatio;
-  const n=Math.min(90,Math.round(innerWidth*innerHeight/16000));
+  const n=Math.min(130,Math.round(innerWidth*innerHeight/11000));
   P=Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,z:.3+Math.random()*.9,c:L[Math.random()*26|0],r:Math.random()*6.28,v:(Math.random()-.5)*.0015,h:Math.random()}))}
 function draw(){x.clearRect(0,0,W,H);
-  for(const p of P){p.y-=p.z*.12*devicePixelRatio;p.r+=p.v;if(p.y<-60){p.y=H+60;p.x=Math.random()*W}
+  for(const p of P){p.y-=p.z*.18*devicePixelRatio;p.r+=p.v;if(p.y<-60){p.y=H+60;p.x=Math.random()*W}
     const s=(14+p.z*30)*devicePixelRatio;x.save();x.translate(p.x,p.y);x.rotate(p.r);
     x.font=`${s}px "Trish Script"`;x.fillStyle=`rgba(${p.h<.6?C[0]:p.h<.85?C[1]:C[2]},${.08+p.z*.18})`;
     x.fillText(p.c,0,0);x.restore()}

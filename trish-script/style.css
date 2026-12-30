@@ -89,14 +89,22 @@ h2{font-size:clamp(24px,4vw,34px);line-height:1.1;margin:0 0 10px}
 
 /* the output box previews the chosen export style */
 .out{transition:background .35s,color .35s,border-color .35s}
-.out[data-look=paper],.paper{--rule:1.45em;padding-left:46px;color:#2a2440;text-shadow:none;border:1px solid rgba(120,90,40,.25);
+.out[data-look=paper]{--rule:1.45em;padding-left:46px;color:#2a2440;text-shadow:none;border:1px solid rgba(120,90,40,.25);
   background:
     linear-gradient(90deg,transparent 30px,rgba(214,80,80,.42) 30px 31.5px,transparent 31.5px),
     repeating-linear-gradient(180deg,transparent 0 calc(var(--rule)*.5 + .42em),rgba(90,130,190,.32) calc(var(--rule)*.5 + .42em) calc(var(--rule)*.5 + .42em + 1.5px),transparent calc(var(--rule)*.5 + .42em + 1.5px) var(--rule)) 0 12px/100% var(--rule) repeat-y,
     radial-gradient(circle at 50% 50%,rgba(255,255,255,.35),rgba(120,90,40,.12)) #f6efe0}
-.out[data-look=night]{background:linear-gradient(135deg,var(--bg),var(--bg2));color:var(--pen);border:1px solid rgba(var(--c1r),.3);text-shadow:0 0 6px rgba(var(--c1r),.9),0 0 18px rgba(var(--c1r),.7)}
-.out[data-look=clear]{background:repeating-conic-gradient(#e6e6e6 0 25%,#fff 0 50%) 0 0/18px 18px;color:#14141f;text-shadow:none;border:1px solid var(--line)}
-.out[data-look=paper]:empty::before,.out[data-look=clear]:empty::before{color:#8a7a70}
+.out[data-look=night]{--rule:1.45em;padding-left:46px;color:#ffe9dc;border:1px solid rgba(255,100,60,.35);
+  text-shadow:0 0 6px rgba(255,92,48,.9),0 0 18px rgba(255,80,40,.6);
+  background:
+    linear-gradient(90deg,transparent 30px,rgba(255,90,60,.42) 30px 31.5px,transparent 31.5px),
+    repeating-linear-gradient(180deg,transparent 0 calc(var(--rule)*.5 + .42em),rgba(255,140,100,.2) calc(var(--rule)*.5 + .42em) calc(var(--rule)*.5 + .42em + 1.5px),transparent calc(var(--rule)*.5 + .42em + 1.5px) var(--rule)) 0 12px/100% var(--rule) repeat-y,
+    linear-gradient(135deg,#3a1a26,#56243a)}
+.out[data-look=night]:empty::before{color:#b08a80}
+.out .sign{text-align:right}
+.letterbox{margin-top:18px;padding-top:18px;border-top:1px dashed var(--line)}
+.letterbox>.note{margin:0}
+.out[data-look=paper]:empty::before{color:#8a7a70}
 #typed:empty::before{content:"";display:inline-block;width:3px;height:1.1em;margin-right:8px;vertical-align:-.15em;background:var(--c1);animation:caret 1s steps(1) infinite}
 #typed:empty::after{content:"Start typing, or tap the symbols below";width:auto;height:auto;margin:0;background:none;animation:none;font:16px "Space Grotesk",sans-serif;color:var(--soft);text-shadow:none;vertical-align:.4em}
 .kbdhint{margin-left:8px;font-size:12px;color:var(--soft);font-weight:400}
@@ -105,9 +113,6 @@ h2{font-size:clamp(24px,4vw,34px);line-height:1.1;margin:0 0 10px}
 .keys button:hover i{color:var(--c1);opacity:1}
 
 /* letter writer */
-.paper{min-height:200px;border-radius:14px;padding:12px 16px 12px 46px;font-size:clamp(28px,4.6vw,40px);line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
-.paper:empty::before{content:"Your letter shows up here";font:16px sans-serif;color:#8a7a70}
-.paper .sign,.letter .sign{text-align:right;margin-top:.2em}
 .fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
 .fields .wide{grid-column:1/-1}
 @media(max-width:520px){.fields{grid-template-columns:1fr}}
@@ -116,3 +121,4 @@ h2{font-size:clamp(24px,4vw,34px);line-height:1.1;margin:0 0 10px}
 .linkout{margin-top:16px;padding:16px;border:1px solid rgba(var(--c1r),.35);border-radius:14px;background:rgba(var(--c1r),.05)}
 .linkout input{font-size:13px;color:var(--fg)}
 .linkout .note{margin:10px 0 0}
+.decoded .unsure{display:inline-block;min-width:.9em;text-align:center;color:#e08a00;cursor:help}

@@ -9,7 +9,7 @@
   };
 
   // ---------- tabs
-  const tabs = ["enc", "dec", "img", "write"];
+  const tabs = ["enc", "dec", "img"];
   function show(name) {
     tabs.forEach(t => { $("tab-" + t).setAttribute("aria-selected", t === name); $("pane-" + t).hidden = t !== name; });
   }
@@ -31,7 +31,10 @@
     while (i < v.length && i < prev.length && v[i] === prev[i]) i++;
     out.innerHTML = v.length > i && !reduce ? esc(v.slice(0, i)) + `<span class="new">${esc(v.slice(i))}</span>` : esc(v);
     prev = v;
+    const from = sig();
+    if (from && v) out.insertAdjacentHTML("beforeend", `<div class="sign">${esc(from)}</div>`);
   }
+  const sig = () => $("letterbox").hidden ? "" : $("lfrom").value.trim();
   src.addEventListener("input", render); render();
 
   let style = "paper"; out.dataset.look = style;
@@ -55,11 +58,14 @@
   }
   // letter-paper rules: light blue lines under every text line + a red margin.
   // Light enough that the recognizer's threshold ignores them.
-  function ruled(x, W, H, firstY, lh, marginX) {
-    x.save(); x.lineWidth = 1.5; x.strokeStyle = "rgba(90,130,190,.32)";
+  // Neon is always "丙火" orange-red, whatever the site theme, so image, preview and letter match.
+  const NEON = { bg: "#3a1a26", bg2: "#56243a", rule: "rgba(255,140,100,.2)", margin: "rgba(255,90,60,.42)",
+                 glow: "rgba(255,92,48,.9)", glowFill: "#ff6a3d", ink: "#ffe9dc" };
+  function ruled(x, W, H, firstY, lh, marginX, rule, margin) {
+    x.save(); x.lineWidth = 1.5; x.strokeStyle = rule;
     let y = firstY; while (y - lh > 0) y -= lh;
     for (; y < H; y += lh) { x.beginPath(); x.moveTo(0, y); x.lineTo(W, y); x.stroke(); }
-    x.strokeStyle = "rgba(214,80,80,.42)"; x.beginPath(); x.moveTo(marginX, 0); x.lineTo(marginX, H); x.stroke();
+    x.strokeStyle = margin; x.beginPath(); x.moveTo(marginX, 0); x.lineTo(marginX, H); x.stroke();
     x.restore();
   }
   async function saveImage() {
@@ -69,9 +75,10 @@
     const k = 2, size = 72, lh = size * 1.5, pad = 70, maxW = 1100;
     const cv = document.createElement("canvas"), x = cv.getContext("2d");
     x.font = `${size}px ${FONT}, "Space Grotesk", sans-serif`;
-    const lines = wrap(x, text, maxW);
+    const lines = wrap(x, text, maxW), from = sig();
+    if (from) lines.push("\u0000" + from);   // marker: right-aligned signature
     const w = Math.min(maxW, Math.max(...lines.map(l => x.measureText(l).width)));
-    const extra = style === "paper" ? lh : 0;
+    const extra = lh;
     cv.width = (w + pad * 2) * k; cv.height = (lines.length * lh + pad * 2 - (lh - size) + extra) * k;
     x.scale(k, k);
     const W = cv.width / k, H = cv.height / k;
@@ -80,19 +87,21 @@
       const g = x.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, Math.max(W, H) * .7);
       g.addColorStop(0, "rgba(255,255,255,.35)"); g.addColorStop(1, "rgba(120,90,40,.12)");
       x.fillStyle = g; x.fillRect(0, 0, W, H);
-      ruled(x, W, H, pad + size * .9 + 10, lh, pad - 26);
-    } else if (style === "night") {
+      ruled(x, W, H, pad + size * .9 + 10, lh, pad - 26, "rgba(90,130,190,.32)", "rgba(214,80,80,.42)");
+    } else {
       const g = x.createLinearGradient(0, 0, W, H);
-      g.addColorStop(0, Theme.color("--bg")); g.addColorStop(1, Theme.color("--bg2"));
+      g.addColorStop(0, NEON.bg); g.addColorStop(1, NEON.bg2);
       x.fillStyle = g; x.fillRect(0, 0, W, H);
+      ruled(x, W, H, pad + size * .9 + 10, lh, pad - 26, NEON.rule, NEON.margin);
     }
     x.font = `${size}px ${FONT}, "Space Grotesk", sans-serif`; x.textBaseline = "alphabetic";
     lines.forEach((l, i) => {
-      const y = pad + size * .9 + i * lh;
+      const y = pad + size * .9 + i * lh, isSig = l[0] === "\u0000"; if (isSig) l = l.slice(1);
+      const lx = isSig ? W - pad - x.measureText(l).width : pad;
       if (style === "night") {
-        x.shadowColor = `rgba(${Theme.rgb("--c1")},.85)`; x.shadowBlur = 18; x.fillStyle = Theme.color("--c1");
-        x.fillText(l, pad, y); x.shadowBlur = 0; x.fillStyle = Theme.color("--pen"); x.fillText(l, pad, y);
-      } else { x.fillStyle = style === "paper" ? "#2a2440" : "#14141f"; x.fillText(l, pad, y); }
+        x.shadowColor = NEON.glow; x.shadowBlur = 18; x.fillStyle = NEON.glowFill;
+        x.fillText(l, lx, y); x.shadowBlur = 0; x.fillStyle = NEON.ink; x.fillText(l, lx, y);
+      } else { x.fillStyle = "#2a2440"; x.fillText(l, lx, y); }
     });
     // filename: short hash of text + style, so the English never shows in the filename
     const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(style + "\n" + text));
@@ -164,37 +173,62 @@
     lastText = r.text;
     // overlay: a box and the letter on every glyph found
     x.lineWidth = Math.max(1.5, sc.width / 600);
+    // green = sure, amber = unsure (its best guess gets a "?")
     for (const g of r.glyphs) {
-      x.strokeStyle = `rgba(${Theme.rgb("--c1")},.9)`; x.strokeRect(g.x - 2, g.y - 2, g.w + 4, g.h + 4);
-      const fs = Math.max(12, Math.min(28, g.h * .4));
+      const col = g.low ? "#ffb020" : "#2fcf7a";
+      x.strokeStyle = col; x.strokeRect(g.x - 2, g.y - 2, g.w + 4, g.h + 4);
+      const fs = Math.max(12, Math.min(28, g.h * .4)), label = (g.ch || "").toUpperCase() + (g.low ? "?" : "");
       x.font = `700 ${fs}px "Space Grotesk", sans-serif`;
-      x.fillStyle = "rgba(5,6,13,.85)"; x.fillRect(g.x - 2, g.y - fs - 6, fs * .9, fs + 4);
-      x.fillStyle = Theme.color("--c1"); x.fillText(g.ch.toUpperCase(), g.x, g.y - 6);
+      x.fillStyle = "rgba(5,6,13,.85)"; x.fillRect(g.x - 2, g.y - fs - 6, x.measureText(label).width + 6, fs + 4);
+      x.fillStyle = col; x.fillText(label, g.x + 1, g.y - 6);
     }
-    $("imgOut").textContent = r.text;
+    // the text: unsure symbols become a boxed "?" (copied as ⍰), with the guess on hover
+    const out = $("imgOut"); out.textContent = "";
+    r.lines.forEach((l, li) => {
+      if (li) out.append("\n");
+      l.forEach((w, wi) => {
+        if (wi) out.append(" ");
+        let run = "";
+        const flush = () => { if (run) out.append(run.replace(/''/g, '"')); run = ""; };
+        for (const g of w) {
+          if (!g.low) { run += g.ch; continue; }
+          flush();
+          const u = document.createElement("span");
+          u.className = "unsure"; u.textContent = window.TT.UNSURE; u.title = g.ch ? `Not sure: maybe "${g.ch}"` : "Couldn't read this one";
+          out.append(u);
+        }
+        flush();
+      });
+    });
+    const nLow = r.glyphs.filter(g => g.low).length;
     $("imgInfo").textContent = r.glyphs.length
       ? `Found ${r.glyphs.length} symbol${r.glyphs.length > 1 ? "s" : ""} on ${r.lines.length} line${r.lines.length > 1 ? "s" : ""} · match ${Math.round(r.confidence * 100)}%`
+        + (nLow ? ` · ${nLow} unsure, marked ${window.TT.UNSURE}` : "")
       : "No symbols found. Try a sharper, straighter image with a plain background.";
   }
   $("copyImg").addEventListener("click", () => copy(lastText, $("msgImg")));
   $("toEnc").addEventListener("click", () => { src.value = lastText; render(); show("enc"); src.focus(); });
   $("again").addEventListener("click", () => { scan.hidden = true; drop.hidden = false; file.value = ""; drop.focus(); });
 
-  // ---------- Write a letter → a link that carries the whole letter
-  const lt = $("ltext"), lf = $("lfrom"), lp = $("lpass"), lh = $("lhint"), lprev = $("lprev");
-  function renderLetter() {
-    lprev.textContent = lt.value;
-    if (lf.value.trim()) { const s = document.createElement("div"); s.className = "sign"; s.textContent = lf.value.trim(); lprev.append(s); }
-    $("lhintRow").hidden = !lp.value.trim();
-    $("linkout").hidden = true;
+  // ---------- Send as a letter → a link that carries the whole letter
+  const lf = $("lfrom"), lp = $("lpass"), lh = $("lhint"), box = $("letterbox"), asL = $("asLetter");
+  function openBox(open) {
+    box.hidden = !open; asL.setAttribute("aria-expanded", open);
+    asL.textContent = open ? "Send as a letter ▴" : "Send as a letter ▾";
+    render();
   }
-  [lt, lf, lp, lh].forEach(el => el.addEventListener("input", renderLetter)); renderLetter();
+  asL.addEventListener("click", () => openBox(box.hidden));
+  const stale = () => { $("lhintRow").hidden = !lp.value.trim(); $("linkout").hidden = true; };
+  lf.addEventListener("input", () => { render(); stale(); });
+  [lp, lh].forEach(el => el.addEventListener("input", stale));
+  src.addEventListener("input", stale);
+  document.querySelectorAll(".chip").forEach(c => c.addEventListener("click", stale));
   $("mklink").addEventListener("click", async () => {
-    const text = lt.value.replace(/\s+$/, "");
+    const text = src.value.replace(/\s+$/, "");
     if (!text.trim()) return flash($("msgL"), "Write something first");
     const d = new Date(), date = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     const locked = !!lp.value.trim();
-    const frag = await Letter.pack({ text, from: lf.value.trim(), date }, lp.value, locked ? lh.value.trim() : "");
+    const frag = await Letter.pack({ text, from: lf.value.trim(), date, look: style === "night" ? "neon" : "paper" }, lp.value, locked ? lh.value.trim() : "");
     const url = new URL("letter/", location.href); url.hash = frag;
     $("lurl").value = url.href; $("openL").href = url.href; $("linkout").hidden = false;
     $("lnote").textContent = (locked ? "Locked. The passphrase ignores capitals and extra spaces, and can't be recovered if forgotten. " : "Anyone with this link can open it. ")
@@ -204,8 +238,11 @@
   });
   $("copyL").addEventListener("click", () => copy($("lurl").value, $("msgL")));
 
-  // open a tab from the address, e.g. trish-script/#write or #dec
-  const fromHash = () => { const t = location.hash.slice(1); if (tabs.includes(t)) show(t); };
+  // open a tab from the address: #dec, #img, or #write (Encode with the letter open)
+  const fromHash = () => {
+    const t = location.hash.slice(1);
+    if (t === "write") { show("enc"); openBox(true); } else if (tabs.includes(t)) show(t);
+  };
   addEventListener("hashchange", fromHash); fromHash();
 
   // ---------- background: drifting symbols
@@ -214,13 +251,13 @@
   addEventListener("themechange", () => { readC(); if (reduce) draw(); });
   function size() {
     const d = devicePixelRatio || 1; W = cv.width = innerWidth * d; H = cv.height = innerHeight * d;
-    const n = Math.min(50, Math.round(innerWidth * innerHeight / 26000));
+    const n = Math.min(75, Math.round(innerWidth * innerHeight / 17000));
     P = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, z: .3 + Math.random() * .8, c: LETTERS[Math.random() * 26 | 0], r: Math.random() * 6.28, v: (Math.random() - .5) * .0015, h: Math.random() }));
   }
   function draw() {
     const d = devicePixelRatio || 1; bx.clearRect(0, 0, W, H);
     for (const p of P) {
-      p.y -= p.z * .1 * d; p.r += p.v; if (p.y < -60) { p.y = H + 60; p.x = Math.random() * W; }
+      p.y -= p.z * .15 * d; p.r += p.v; if (p.y < -60) { p.y = H + 60; p.x = Math.random() * W; }
       bx.save(); bx.translate(p.x, p.y); bx.rotate(p.r);
       bx.font = `${(14 + p.z * 28) * d}px ${FONT}`;
       const a = .05 + p.z * .12;

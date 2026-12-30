@@ -70,6 +70,12 @@ button,input{font:inherit;color:inherit}
     radial-gradient(circle at 50% 40%,rgba(255,255,255,.4),rgba(120,90,40,.12)) #f6efe0;
   animation:rise .7s cubic-bezier(.2,.7,.2,1)}
 @keyframes rise{from{opacity:0;transform:translateY(40px)}}
+.letter.neon{color:#ffe9dc;border-color:rgba(255,100,60,.35);text-shadow:0 0 6px rgba(255,92,48,.9),0 0 18px rgba(255,80,40,.6);
+  background:
+    linear-gradient(90deg,transparent 38px,rgba(255,90,60,.42) 38px 39.5px,transparent 39.5px),
+    repeating-linear-gradient(180deg,transparent 0 calc(var(--rule)*.5 + .42em),rgba(255,140,100,.2) calc(var(--rule)*.5 + .42em) calc(var(--rule)*.5 + .42em + 1.5px),transparent calc(var(--rule)*.5 + .42em + 1.5px) var(--rule)) 0 22px/100% var(--rule) repeat-y,
+    linear-gradient(135deg,#3a1a26,#56243a)}
+.letter.neon .date small{color:#c99a8a;text-shadow:none}
 .letter .date{display:block;text-align:right;white-space:nowrap}
 .letter .date small{font:15px "Patrick Hand",cursive;color:#7a6a58}
 .letter .sign{display:block;text-align:right}
@@ -125,7 +131,7 @@ button,input{font:inherit;color:inherit}
   </div>
 </div>
 
-<script src="../letter.js?v=1"></script>
+<script src="../letter.js?v=2"></script>
 <script>
 (() => {
   const $ = id => document.getElementById(id);
@@ -162,6 +168,7 @@ button,input{font:inherit;color:inherit}
   function write() {
     $("closed").hidden = true; $("opened").hidden = false;
     $("date").textContent = fmtDate(letter.date);
+    $("paper").classList.toggle("neon", letter.look === "neon");
     const body = $("body"); body.textContent = "";
     for (const ch of letter.text) { const i = document.createElement("i"); i.textContent = ch; body.append(i); chars.push(i); }
     if (letter.from) { const i = document.createElement("i"); i.textContent = letter.from; $("sign").append(i); chars.push(i); }
