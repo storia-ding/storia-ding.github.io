@@ -105,7 +105,22 @@
     const mask = new Uint8Array(W * H); let ink = 0;
     for (let i = 0; i < W * H; i++) if (g[i] <= t) { mask[i] = 1; ink++; }
     if (ink > total / 2) for (let i = 0; i < W * H; i++) mask[i] ^= 1;   // light ink on dark
+    stripRules(mask, W, H);
     return { mask, W, H, scale: k };
+  }
+
+  // lined paper: erase long horizontal ink runs (ruled lines) so they don't glue
+  // text lines together or turn into strokes. Symbols are never this wide.
+  function stripRules(mask, W, H) {
+    const min = Math.max(120, W * 0.5);
+    for (let y = 0; y < H; y++) {
+      const r = y * W; let s = -1;
+      for (let x = 0; x <= W; x++) {
+        const on = x < W && mask[r + x];
+        if (on && s < 0) s = x;
+        else if (!on && s >= 0) { if (x - s >= min) mask.fill(0, r + s, r + x); s = -1; }
+      }
+    }
   }
 
   function runs(arr, min) {           // [start,end) runs where arr[i] >= min

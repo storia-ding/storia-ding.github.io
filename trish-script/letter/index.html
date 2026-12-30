@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A letter in Trish Script</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Someone wrote you a letter in Trish Script.">
+<link rel="stylesheet" href="../../assets/theme.css?v=4">
+<script src="../../assets/theme.js?v=4"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:"Trish Script";src:url(../../assets/fonts/TrishScript.ttf?v=2) format("truetype");font-display:block}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:radial-gradient(1200px 700px at 70% -10%,var(--bg2),var(--bg) 60%) fixed var(--bg);color:var(--fg);font:16px/1.6 "Space Grotesk",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--c1);outline-offset:3px}
+.wrap{max-width:760px;margin:0 auto;padding:28px 20px 60px;display:flex;flex-direction:column;align-items:center}
+.top{width:100%;display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--soft)}
+.top a{text-decoration:none}.top a:hover{color:var(--c1)}
+.eyebrow{margin:34px 0 22px;font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--soft);text-align:center}
+
+/* envelope */
+.env{position:relative;width:min(420px,88vw);aspect-ratio:1.6;margin:10px 0 26px;perspective:900px;border:0;padding:0;background:none;cursor:pointer;display:block}
+.env:disabled{cursor:default}
+.env:focus:not(:focus-visible){outline:none}
+.env .back,.env .front,.env .flap{position:absolute;inset:0;border-radius:10px}
+.env .back{background:#e9dcc3;box-shadow:0 18px 50px var(--shadow,rgba(0,0,0,.25))}
+.env .front{background:
+  linear-gradient(to top right,#f1e6cf 49.6%,transparent 50%) left/50.2% 100% no-repeat,
+  linear-gradient(to top left,#efe3ca 49.6%,transparent 50%) right/50.2% 100% no-repeat,
+  linear-gradient(to top,#ecdfc4 0,#ecdfc4 52%,transparent 52%);z-index:3;clip-path:polygon(0 0,50% 58%,100% 0,100% 100%,0 100%)}
+.env .flap{z-index:4;transform-origin:top;transition:transform .7s cubic-bezier(.5,0,.3,1),z-index 0s .35s;
+  background:linear-gradient(#e4d4b6,#dcc9a6);clip-path:polygon(0 0,100% 0,50% 60%)}
+.env .peek{position:absolute;left:7%;right:7%;top:8%;bottom:8%;z-index:2;border-radius:6px;background:#f8f2e4;transition:transform .8s .45s cubic-bezier(.3,0,.2,1)}
+.seal{position:absolute;left:50%;top:60%;z-index:5;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 35% 30%,#f07a55,#c8341d 60%,#9b2412);color:#ffe7d6;font:30px/1 "Trish Script",serif;
+  box-shadow:0 4px 12px rgba(120,20,0,.4),inset 0 0 0 4px rgba(255,255,255,.12);transition:opacity .3s,transform .3s}
+.seal svg{width:26px;height:26px}
+.env.open .seal{opacity:0;transform:scale(.6)}
+.env.open .flap{transform:rotateX(180deg);z-index:1}
+.env.open .peek{transform:translateY(-46%)}
+.env.gone{transition:opacity .5s,transform .5s;opacity:0;transform:translateY(30px) scale(.96)}
+.env:not(:disabled):hover .seal{transform:scale(1.06)}
+.tap{font-size:14px;color:var(--soft);margin:0 0 10px;text-align:center}
+
+/* lock */
+.lock{width:min(420px,100%);text-align:center}
+.hint{font-size:15px;margin:0 0 14px}
+.hint b{color:var(--c1);font-weight:600}
+.lockrow{display:flex;gap:10px}
+.lockrow input{flex:1;min-height:46px;border:1px solid var(--line,rgba(var(--tint),.15));border-radius:999px;background:var(--well);padding:8px 18px;font-size:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;border:1px solid rgba(var(--tint),.15);background:rgba(var(--tint),.04);border-radius:999px;padding:10px 18px;min-height:44px;cursor:pointer;text-decoration:none;font-size:15px}
+.btn:hover{border-color:var(--c1)}
+.btn.main{background:linear-gradient(100deg,var(--c1),var(--c2));color:var(--bg);border:0;font-weight:700}
+.msg{min-height:1.6em;font-size:14px;color:var(--c1);margin-top:10px}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+
+/* the letter */
+.letter{--rule:1.45em;position:relative;width:100%;max-width:700px;border-radius:6px;padding:22px 26px 30px 58px;
+  font:clamp(28px,5.2vw,40px)/1.45 "Trish Script",serif;color:#2a2440;white-space:pre-wrap;overflow-wrap:anywhere;
+  box-shadow:0 24px 60px var(--shadow,rgba(0,0,0,.25));border:1px solid rgba(120,90,40,.25);
+  background:
+    linear-gradient(90deg,transparent 38px,rgba(214,80,80,.42) 38px 39.5px,transparent 39.5px),
+    repeating-linear-gradient(180deg,transparent 0 calc(var(--rule)*.5 + .42em),rgba(90,130,190,.32) calc(var(--rule)*.5 + .42em) calc(var(--rule)*.5 + .42em + 1.5px),transparent calc(var(--rule)*.5 + .42em + 1.5px) var(--rule)) 0 22px/100% var(--rule) repeat-y,
+    radial-gradient(circle at 50% 40%,rgba(255,255,255,.4),rgba(120,90,40,.12)) #f6efe0;
+  animation:rise .7s cubic-bezier(.2,.7,.2,1)}
+@keyframes rise{from{opacity:0;transform:translateY(40px)}}
+.letter .date{display:block;text-align:right;white-space:nowrap}
+.letter .date small{font:15px "Patrick Hand",cursive;color:#7a6a58}
+.letter .sign{display:block;text-align:right}
+.letter i{font-style:normal;opacity:0;transition:opacity .25s}
+.letter i.on{opacity:1}
+.letter.en .body,.letter.en .sign{font-family:"Patrick Hand",cursive}
+.skip{font-size:13px;color:var(--soft);margin-top:12px;min-height:1.4em}
+.after{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:24px;opacity:0;transition:opacity .6s}
+.after.on{opacity:1}
+.empty{text-align:center;max-width:460px}
+.empty h1{font-size:26px;margin:0 0 8px}
+.empty p{color:var(--soft)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a href="../../">← Storia Lab</a></div>
+
+  <div id="closed" hidden>
+    <div class="eyebrow" id="who">A letter for you</div>
+    <button class="env" id="env" type="button" aria-label="Open the letter">
+      <span class="back"></span><span class="peek"></span><span class="flap"></span><span class="front"></span>
+      <span class="seal" id="seal" aria-hidden="true"></span>
+    </button>
+    <p class="tap" id="tap">Tap to open</p>
+    <form class="lock" id="lock" hidden>
+      <p class="hint" id="hint">It's locked. Say the passphrase.</p>
+      <div class="lockrow">
+        <input id="pass" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Passphrase" placeholder="passphrase">
+        <button class="btn main" id="unlock">Open</button>
+      </div>
+      <div class="msg" id="msg" role="status"></div>
+    </form>
+  </div>
+
+  <div id="opened" hidden>
+    <div class="eyebrow">Written in Trish Script</div>
+    <article class="letter" id="paper"><span class="date"><small id="date">&nbsp;</small></span><span class="body" id="body"></span><span class="sign" id="sign"></span></article>
+    <div class="skip" id="skip"></div>
+    <div class="after" id="after">
+      <a class="btn" href="../#dec" target="_blank" rel="noopener">Decode it yourself</a>
+      <button class="btn" id="reveal" type="button">I give up, show me</button>
+      <a class="btn main" href="../#write">Write one back</a>
+    </div>
+  </div>
+
+  <div class="empty" id="empty" hidden>
+    <div class="eyebrow">Trish Script</div>
+    <h1 id="emptyT">No letter here</h1>
+    <p id="emptyP">This link doesn't carry a letter. It may have been cut short when it was shared.</p>
+    <a class="btn main" href="../#write">Write a letter</a>
+  </div>
+</div>
+
+<script src="../letter.js?v=1"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const lockSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let letter = null;
+
+  function empty(title, text) {
+    $("empty").hidden = false;
+    if (title) $("emptyT").textContent = title;
+    if (text) $("emptyP").textContent = text;
+  }
+
+  function sealed() {
+    $("closed").hidden = false;
+    $("lock").hidden = true; $("tap").hidden = false;
+    $("env").disabled = false;
+    const initial = (letter.from || "").trim().toLowerCase().match(/[a-z]/);
+    $("seal").textContent = initial ? initial[0] : "t";
+    if (letter.from) $("who").textContent = "A letter for you";
+  }
+
+  function fmtDate(d) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || ""); if (!m) return d || "";
+    return new Date(+m[1], m[2] - 1, +m[3]).toLocaleDateString("en-AU", { day: "numeric", month: "long", year: "numeric" });
+  }
+
+  let timer = null, chars = [];
+  function finish() {
+    clearInterval(timer); timer = null;
+    chars.forEach(c => c.classList.add("on"));
+    $("skip").textContent = ""; $("after").classList.add("on");
+  }
+  function write() {
+    $("closed").hidden = true; $("opened").hidden = false;
+    $("date").textContent = fmtDate(letter.date);
+    const body = $("body"); body.textContent = "";
+    for (const ch of letter.text) { const i = document.createElement("i"); i.textContent = ch; body.append(i); chars.push(i); }
+    if (letter.from) { const i = document.createElement("i"); i.textContent = letter.from; $("sign").append(i); chars.push(i); }
+    const ink = chars.filter(c => c.textContent.trim());
+    chars.filter(c => !c.textContent.trim()).forEach(c => c.classList.add("on"));
+    if (reduce || !ink.length) return finish();
+    const step = Math.max(14, Math.min(60, 12000 / ink.length));
+    let k = 0;
+    $("skip").textContent = "Tap the letter to skip";
+    timer = setInterval(() => { ink[k++].classList.add("on"); if (k >= ink.length) finish(); }, step);
+    $("paper").addEventListener("click", () => timer && finish());
+  }
+
+  function open() {
+    const env = $("env"); if (env.disabled) return;
+    env.disabled = true; $("tap").hidden = true;
+    env.classList.add("open");
+    setTimeout(() => env.classList.add("gone"), reduce ? 0 : 1300);
+    setTimeout(write, reduce ? 0 : 1750);
+  }
+  $("env").addEventListener("click", open);
+
+  $("reveal").addEventListener("click", e => {
+    const en = $("paper").classList.toggle("en");
+    e.currentTarget.textContent = en ? "Back to Trish Script" : "I give up, show me";
+  });
+
+  async function start() {
+    const frag = location.hash.slice(1);
+    if (!frag) return empty("No letter here", "Letters in Trish Script live inside their link. This one came without a letter.");
+    let got;
+    try { got = await Letter.read(frag); } catch { return empty(); }
+    if (!got.locked) { letter = got.letter; return sealed(); }
+
+    $("closed").hidden = false; $("tap").hidden = true; $("lock").hidden = false;
+    $("env").disabled = true; $("seal").innerHTML = lockSvg;
+    $("hint").innerHTML = got.hint ? "It's locked. Hint: <b></b>" : "It's locked. Say the passphrase.";
+    if (got.hint) $("hint").querySelector("b").textContent = got.hint;
+    $("pass").focus();
+    $("lock").addEventListener("submit", async e => {
+      e.preventDefault();
+      const p = $("pass").value; if (!p.trim()) return $("pass").focus();
+      $("unlock").disabled = true;
+      const l = await got.open(p).catch(() => null);
+      $("unlock").disabled = false;
+      if (!l) {
+        $("msg").textContent = "That's not it";
+        const f = $("lock"); f.classList.remove("shake"); void f.offsetWidth; f.classList.add("shake");
+        $("pass").select(); return;
+      }
+      letter = l; $("msg").textContent = "";
+      sealed(); $("seal").textContent = (l.from || "t").trim().toLowerCase().match(/[a-z]/)?.[0] || "t";
+    });
+  }
+  addEventListener("hashchange", () => location.reload());
+  start();
+})();
+</script>
+</body>
+</html>

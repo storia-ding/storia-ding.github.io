@@ -9,7 +9,7 @@
   };
 
   // ---------- tabs
-  const tabs = ["enc", "dec", "img"];
+  const tabs = ["enc", "dec", "img", "write"];
   function show(name) {
     tabs.forEach(t => { $("tab-" + t).setAttribute("aria-selected", t === name); $("pane-" + t).hidden = t !== name; });
   }
@@ -18,7 +18,7 @@
     b.addEventListener("click", () => show(t));
     b.addEventListener("keydown", e => {
       const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (!d) return;
-      const n = tabs[(i + d + 3) % 3]; show(n); $("tab-" + n).focus();
+      const n = tabs[(i + d + tabs.length) % tabs.length]; show(n); $("tab-" + n).focus();
     });
   });
 
@@ -53,6 +53,15 @@
     }
     return lines;
   }
+  // letter-paper rules: light blue lines under every text line + a red margin.
+  // Light enough that the recognizer's threshold ignores them.
+  function ruled(x, W, H, firstY, lh, marginX) {
+    x.save(); x.lineWidth = 1.5; x.strokeStyle = "rgba(90,130,190,.32)";
+    let y = firstY; while (y - lh > 0) y -= lh;
+    for (; y < H; y += lh) { x.beginPath(); x.moveTo(0, y); x.lineTo(W, y); x.stroke(); }
+    x.strokeStyle = "rgba(214,80,80,.42)"; x.beginPath(); x.moveTo(marginX, 0); x.lineTo(marginX, H); x.stroke();
+    x.restore();
+  }
   async function saveImage() {
     const text = src.value.trim();
     if (!text) return flash($("msg"), "Type something first");
@@ -62,7 +71,8 @@
     x.font = `${size}px ${FONT}, "Space Grotesk", sans-serif`;
     const lines = wrap(x, text, maxW);
     const w = Math.min(maxW, Math.max(...lines.map(l => x.measureText(l).width)));
-    cv.width = (w + pad * 2) * k; cv.height = (lines.length * lh + pad * 2 - (lh - size)) * k;
+    const extra = style === "paper" ? lh : 0;
+    cv.width = (w + pad * 2) * k; cv.height = (lines.length * lh + pad * 2 - (lh - size) + extra) * k;
     x.scale(k, k);
     const W = cv.width / k, H = cv.height / k;
     if (style === "paper") {
@@ -70,6 +80,7 @@
       const g = x.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, Math.max(W, H) * .7);
       g.addColorStop(0, "rgba(255,255,255,.35)"); g.addColorStop(1, "rgba(120,90,40,.12)");
       x.fillStyle = g; x.fillRect(0, 0, W, H);
+      ruled(x, W, H, pad + size * .9 + 10, lh, pad - 26);
     } else if (style === "night") {
       const g = x.createLinearGradient(0, 0, W, H);
       g.addColorStop(0, Theme.color("--bg")); g.addColorStop(1, Theme.color("--bg2"));
@@ -168,6 +179,34 @@
   $("copyImg").addEventListener("click", () => copy(lastText, $("msgImg")));
   $("toEnc").addEventListener("click", () => { src.value = lastText; render(); show("enc"); src.focus(); });
   $("again").addEventListener("click", () => { scan.hidden = true; drop.hidden = false; file.value = ""; drop.focus(); });
+
+  // ---------- Write a letter → a link that carries the whole letter
+  const lt = $("ltext"), lf = $("lfrom"), lp = $("lpass"), lh = $("lhint"), lprev = $("lprev");
+  function renderLetter() {
+    lprev.textContent = lt.value;
+    if (lf.value.trim()) { const s = document.createElement("div"); s.className = "sign"; s.textContent = lf.value.trim(); lprev.append(s); }
+    $("lhintRow").hidden = !lp.value.trim();
+    $("linkout").hidden = true;
+  }
+  [lt, lf, lp, lh].forEach(el => el.addEventListener("input", renderLetter)); renderLetter();
+  $("mklink").addEventListener("click", async () => {
+    const text = lt.value.replace(/\s+$/, "");
+    if (!text.trim()) return flash($("msgL"), "Write something first");
+    const d = new Date(), date = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    const locked = !!lp.value.trim();
+    const frag = await Letter.pack({ text, from: lf.value.trim(), date }, lp.value, locked ? lh.value.trim() : "");
+    const url = new URL("letter/", location.href); url.hash = frag;
+    $("lurl").value = url.href; $("openL").href = url.href; $("linkout").hidden = false;
+    $("lnote").textContent = (locked ? "Locked. The passphrase ignores capitals and extra spaces, and can't be recovered if forgotten. " : "Anyone with this link can open it. ")
+      + "The letter lives inside the link itself: nothing is uploaded or stored."
+      + (url.href.length > 6000 ? " It's a very long link; some chat apps may cut it short." : "");
+    $("lurl").select();
+  });
+  $("copyL").addEventListener("click", () => copy($("lurl").value, $("msgL")));
+
+  // open a tab from the address, e.g. trish-script/#write or #dec
+  const fromHash = () => { const t = location.hash.slice(1); if (tabs.includes(t)) show(t); };
+  addEventListener("hashchange", fromHash); fromHash();
 
   // ---------- background: drifting symbols
   const cv = $("bg"), bx = cv.getContext("2d"); let W, H, P = [];

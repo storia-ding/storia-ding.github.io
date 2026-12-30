@@ -9,7 +9,7 @@
 <script src="../assets/theme.js?v=4"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=18">
+<link rel="stylesheet" href="style.css?v=19">
 </head>
 <body>
 <canvas id="bg" aria-hidden="true"></canvas>
@@ -27,6 +27,7 @@
     <button role="tab" id="tab-enc" aria-controls="pane-enc" aria-selected="true">English → Trish</button>
     <button role="tab" id="tab-dec" aria-controls="pane-dec" aria-selected="false">Trish → English</button>
     <button role="tab" id="tab-img" aria-controls="pane-img" aria-selected="false">Image → English</button>
+    <button role="tab" id="tab-write" aria-controls="pane-write" aria-selected="false">Write a letter</button>
   </div>
 
   <!-- English → Trish -->
@@ -92,6 +93,36 @@
       </div>
     </div>
   </section>
+  <!-- Write a letter -->
+  <section class="panel" id="pane-write" role="tabpanel" aria-labelledby="tab-write" hidden>
+    <div class="grid2">
+      <div>
+        <label for="ltext">Your letter, in English. The reader only sees Trish Script.</label>
+        <textarea id="ltext" spellcheck="true" placeholder="Dear …"></textarea>
+        <div class="fields">
+          <div><label for="lfrom">Sign it <span class="opt">optional</span></label><input id="lfrom" autocomplete="off"></div>
+          <div><label for="lpass">Passphrase <span class="opt">optional</span></label><input id="lpass" autocomplete="off" placeholder="leave empty for no lock"></div>
+          <div class="wide" id="lhintRow" hidden><label for="lhint">Passphrase hint <span class="opt">optional · shown on the envelope, anyone with the link can see it</span></label><input id="lhint" autocomplete="off" placeholder="e.g. the name of our song"></div>
+        </div>
+      </div>
+      <div>
+        <label>On the letter paper</label>
+        <div class="paper tt" id="lprev"></div>
+      </div>
+    </div>
+    <div class="row">
+      <button class="btn main" id="mklink">Create link</button>
+      <span class="note" id="msgL" role="status"></span>
+    </div>
+    <div class="linkout" id="linkout" hidden>
+      <input id="lurl" readonly aria-label="Letter link">
+      <div class="row">
+        <button class="btn main" id="copyL">Copy link</button>
+        <a class="btn" id="openL" target="_blank" rel="noopener">Open it</a>
+      </div>
+      <p class="note" id="lnote"></p>
+    </div>
+  </section>
 </main>
 
 
@@ -115,7 +146,8 @@
 
 <footer class="wrap foot"><a href="../">Storia Lab</a></footer>
 
-<script src="recognize.js?v=17"></script>
-<script src="app.js?v=17"></script>
+<script src="letter.js?v=1"></script>
+<script src="recognize.js?v=18"></script>
+<script src="app.js?v=18"></script>
 </body>
 </html>
