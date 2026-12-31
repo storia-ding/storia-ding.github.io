@@ -49,6 +49,10 @@ h1{font-weight:900;font-size:clamp(44px,9vw,104px);line-height:.95;margin:14px 0
 .card.soon .art{color:var(--soft);text-shadow:none;font-family:inherit;font-size:54px;letter-spacing:.2em}
 footer{position:relative;z-index:2;text-align:center;color:var(--soft);font-size:13px;padding:0 0 40px}
 footer a{color:var(--soft)}
+.tip{position:relative;z-index:2;text-align:center;padding:10px 20px 24px;color:var(--soft);font-size:14px}
+.tip p{margin:0 0 12px}
+.tip stripe-buy-button{display:inline-block;line-height:0;border-radius:12px;overflow:hidden;box-shadow:0 0 0 1px rgba(var(--c1r),.45),0 12px 44px rgba(var(--c1r),calc(.4*var(--glow)))}
+html[data-theme="ember"] .tip stripe-buy-button,html[data-theme="aurora"] .tip stripe-buy-button{opacity:.88}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -62,6 +66,11 @@ footer a{color:var(--soft)}
   <div class="cipher" id="cipher" aria-hidden="true"></div>
   <nav class="grid" id="apps" aria-label="Apps"></nav>
 </main>
+<div class="tip">
+  <p>Inspire us to build more</p>
+  <stripe-buy-button buy-button-id="buy_btn_1UsZSPDm1pcVJ6YdN31v8DPM" publishable-key="pk_live_51UsVTUDm1pcVJ6Yd29fj2mvnt6r8kckjRDBC1uAHB139LwcTzp2fjlOKhnYOw6ni0OWdCzVvMef1iCdKJG63ogQM006GsvOZYG"></stripe-buy-button>
+</div>
+<script async src="https://js.stripe.com/v3/buy-button.js"></script>
 <footer>made by <a href="https://github.com/storia-ding">storia-ding</a></footer>
 <script>
 // App list: add one line here for each new app

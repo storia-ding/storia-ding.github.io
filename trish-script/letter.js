@@ -31,9 +31,10 @@
       { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
   }
 
-  /** letter: {text, from, date, look: "paper"|"neon"} → fragment string without '#' */
+  /** letter: {text, from, date, look: "paper"|"neon", hue?: "ember"|"aurora"} → fragment string without '#'.
+   *  k: "n" = Neon in ember (also every Neon letter made before hues existed), "na" = Neon in aurora. */
   async function pack(letter, pass, hint) {
-    const body = await deflate(enc.encode(JSON.stringify(Object.assign({ t: letter.text, f: letter.from || "", d: letter.date || "" }, letter.look === "neon" ? { k: "n" } : {}))));
+    const body = await deflate(enc.encode(JSON.stringify(Object.assign({ t: letter.text, f: letter.from || "", d: letter.date || "" }, letter.look === "neon" ? { k: letter.hue === "aurora" ? "na" : "n" } : {}))));
     if (!pass || !norm(pass)) return "1p." + b64u(body);
     const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
     const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await key(pass, salt), body));
@@ -44,7 +45,7 @@
   /** fragment → {locked:false, letter} | {locked:true, hint, open(pass)} ; throws on garbage */
   async function read(frag) {
     frag = (frag || "").replace(/^#/, "");
-    const fromBody = async b => { const o = JSON.parse(dec.decode(await inflate(b))); return { text: o.t || "", from: o.f || "", date: o.d || "", look: o.k === "n" ? "neon" : "paper" }; };
+    const fromBody = async b => { const o = JSON.parse(dec.decode(await inflate(b))); return { text: o.t || "", from: o.f || "", date: o.d || "", look: o.k === "n" || o.k === "na" ? "neon" : "paper", hue: o.k === "na" ? "aurora" : "ember" }; };
     if (frag.startsWith("1p.")) return { locked: false, letter: await fromBody(unb64u(frag.slice(3))) };
     if (frag.startsWith("1l.")) {
       const [hint, data] = frag.slice(3).split(".");

@@ -58,9 +58,15 @@
   }
   // letter-paper rules: light blue lines under every text line + a red margin.
   // Light enough that the recognizer's threshold ignores them.
-  // Neon is always "丙火" orange-red, whatever the site theme, so image, preview and letter match.
-  const NEON = { bg: "#3a1a26", bg2: "#56243a", rule: "rgba(255,140,100,.2)", margin: "rgba(255,90,60,.42)",
-                 glow: "rgba(255,92,48,.9)", glowFill: "#ff6a3d", ink: "#ffe9dc" };
+  // Neon follows the site theme: "丙火" orange-red under Ember and Daylight (neon needs a dark page,
+  // and Daylight's accent is vermilion too), cyan under Aurora. Keep in step with style.css and letter/.
+  const NEONS = {
+    ember: { bg: "#3a1a26", bg2: "#56243a", rule: "rgba(255,140,100,.2)", margin: "rgba(255,90,60,.42)",
+             glow: "rgba(255,92,48,.9)", glowFill: "#ff6a3d", ink: "#ffe9dc" },
+    aurora: { bg: "#0d1430", bg2: "#1c1240", rule: "rgba(92,243,255,.18)", margin: "rgba(181,107,255,.5)",
+              glow: "rgba(60,230,255,.9)", glowFill: "#5cf3ff", ink: "#e8fdff" },
+  };
+  const neonHue = () => document.documentElement.dataset.theme === "aurora" ? "aurora" : "ember";
   function ruled(x, W, H, firstY, lh, marginX, rule, margin) {
     x.save(); x.lineWidth = 1.5; x.strokeStyle = rule;
     let y = firstY; while (y - lh > 0) y -= lh;
@@ -81,7 +87,7 @@
     const extra = lh;
     cv.width = (w + pad * 2) * k; cv.height = (lines.length * lh + pad * 2 - (lh - size) + extra) * k;
     x.scale(k, k);
-    const W = cv.width / k, H = cv.height / k;
+    const W = cv.width / k, H = cv.height / k, NEON = NEONS[neonHue()];
     if (style === "paper") {
       x.fillStyle = "#f6efe0"; x.fillRect(0, 0, W, H);
       const g = x.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, Math.max(W, H) * .7);
@@ -104,7 +110,7 @@
       } else { x.fillStyle = "#2a2440"; x.fillText(l, lx, y); }
     });
     // filename: short hash of text + style, so the English never shows in the filename
-    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(style + "\n" + text));
+    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(style + (style === "night" ? neonHue() : "") + "\n" + text));
     const name = "trish-script-" + [...new Uint8Array(digest).slice(0, 3)].map(v => v.toString(16).padStart(2, "0")).join("") + ".png";
     cv.toBlob(b => {
       const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = name;
@@ -223,12 +229,13 @@
   [lp, lh].forEach(el => el.addEventListener("input", stale));
   src.addEventListener("input", stale);
   document.querySelectorAll(".chip").forEach(c => c.addEventListener("click", stale));
+  window.addEventListener("themechange", () => { if (style === "night") stale(); });
   $("mklink").addEventListener("click", async () => {
     const text = src.value.replace(/\s+$/, "");
     if (!text.trim()) return flash($("msgL"), "Write something first");
     const d = new Date(), date = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     const locked = !!lp.value.trim();
-    const frag = await Letter.pack({ text, from: lf.value.trim(), date, look: style === "night" ? "neon" : "paper" }, lp.value, locked ? lh.value.trim() : "");
+    const frag = await Letter.pack({ text, from: lf.value.trim(), date, look: style === "night" ? "neon" : "paper", hue: neonHue() }, lp.value, locked ? lh.value.trim() : "");
     const url = new URL("letter/", location.href); url.hash = frag;
     $("lurl").value = url.href; $("openL").href = url.href; $("linkout").hidden = false;
     $("lnote").textContent = (locked ? "Locked. The passphrase ignores capitals and extra spaces, and can't be recovered if forgotten. " : "Anyone with this link can open it. ")
