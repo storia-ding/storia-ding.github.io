@@ -61,14 +61,19 @@ button,input{font:inherit;color:inherit}
 @keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
 
 /* the letter */
-.letter{--rule:1.45em;position:relative;width:100%;max-width:700px;border-radius:6px;padding:22px 26px 30px 58px;
-  font:clamp(28px,5.2vw,40px)/1.45 "Trish Script",serif;color:#2a2440;white-space:pre-wrap;overflow-wrap:anywhere;
-  box-shadow:0 24px 60px var(--shadow,rgba(0,0,0,.25));border:1px solid rgba(120,90,40,.25);
+.letter{--rule:1.45em;position:relative;width:100%;max-width:700px;border-radius:6px;padding:22px 30px 34px 34px;
+  font:clamp(28px,5.2vw,40px)/1.45 "Trish Script",serif;color:#5a1f14;white-space:pre-wrap;overflow-wrap:anywhere;
+  box-shadow:inset 0 0 0 8px #f8eedc,inset 0 0 0 9px rgba(176,120,64,.32),0 24px 60px var(--shadow,rgba(0,0,0,.25));border:1px solid rgba(150,100,50,.28);
   background:
-    linear-gradient(90deg,transparent 38px,rgba(214,80,80,.42) 38px 39.5px,transparent 39.5px),
-    repeating-linear-gradient(180deg,transparent 0 calc(var(--rule)*.5 + .42em),rgba(90,130,190,.32) calc(var(--rule)*.5 + .42em) calc(var(--rule)*.5 + .42em + 1.5px),transparent calc(var(--rule)*.5 + .42em + 1.5px) var(--rule)) 0 22px/100% var(--rule) repeat-y,
-    radial-gradient(circle at 50% 40%,rgba(255,255,255,.4),rgba(120,90,40,.12)) #f6efe0;
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .27 0 0 0 0 .12 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    repeating-linear-gradient(180deg,transparent 0 calc(var(--rule)*.5 + .42em),rgba(176,120,64,.2) calc(var(--rule)*.5 + .42em) calc(var(--rule)*.5 + .42em + 1px),transparent calc(var(--rule)*.5 + .42em + 1px) var(--rule)) 0 22px/100% var(--rule) repeat-y,
+    radial-gradient(ellipse at 50% 40%,rgba(255,252,242,.6),rgba(160,105,50,.1)) #f8eedc;
   animation:rise .7s cubic-bezier(.2,.7,.2,1)}
+.letter:not(.neon)::after{content:"t";position:absolute;right:14px;bottom:-22px;width:46px;height:46px;display:grid;place-items:center;
+  font:24px/1 "Trish Script",serif;color:#ffd8c2;text-shadow:0 1px 0 rgba(90,10,0,.5);transform:rotate(-10deg);
+  border-radius:48% 52% 46% 54%/52% 46% 54% 48%;
+  background:radial-gradient(circle at 34% 30%,#ec6a48,#c0341c 55%,#8e200e);
+  box-shadow:inset 0 0 0 4px rgba(120,20,5,.35),inset 0 -3px 6px rgba(60,0,0,.35),0 4px 10px rgba(110,40,10,.35)}
 @keyframes rise{from{opacity:0;transform:translateY(40px)}}
 .letter.neon{color:#ffe9dc;border-color:rgba(255,100,60,.35);text-shadow:0 0 6px rgba(255,92,48,.9),0 0 18px rgba(255,80,40,.6);
   background:
@@ -83,7 +88,7 @@ button,input{font:inherit;color:inherit}
     linear-gradient(135deg,#0d1430,#1c1240)}
 .letter.neon.aurora .date small{color:#8fb4c8}
 .letter .date{display:block;text-align:right;white-space:nowrap}
-.letter .date small{font:15px "Patrick Hand",cursive;color:#7a6a58}
+.letter .date small{font:15px "Patrick Hand",cursive;color:#8a5a40}
 .letter .sign{display:block;text-align:right}
 .letter i{font-style:normal;opacity:0;transition:opacity .25s}
 .letter i.on{opacity:1}

@@ -89,11 +89,18 @@
     x.scale(k, k);
     const W = cv.width / k, H = cv.height / k, NEON = NEONS[neonHue()];
     if (style === "paper") {
-      x.fillStyle = "#f6efe0"; x.fillRect(0, 0, W, H);
-      const g = x.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, Math.max(W, H) * .7);
-      g.addColorStop(0, "rgba(255,255,255,.35)"); g.addColorStop(1, "rgba(120,90,40,.12)");
+      // warm letter paper: ivory, soft vignette, faint fibres, ochre rules, a thin inset frame.
+      // All of it stays far lighter than the ink so Scan's threshold ignores it.
+      x.fillStyle = "#f8eedc"; x.fillRect(0, 0, W, H);
+      const g = x.createRadialGradient(W / 2, H * .4, 0, W / 2, H * .4, Math.max(W, H) * .75);
+      g.addColorStop(0, "rgba(255,252,242,.6)"); g.addColorStop(1, "rgba(160,105,50,.1)");
       x.fillStyle = g; x.fillRect(0, 0, W, H);
-      ruled(x, W, H, pad + size * .9 + 10, lh, pad - 26, "rgba(90,130,190,.32)", "rgba(214,80,80,.42)");
+      for (let i = 0, n = W * H / 90; i < n; i++) {
+        x.fillStyle = `rgba(${110 + Math.random() * 40 | 0},${70 + Math.random() * 30 | 0},30,${Math.random() * .045})`;
+        x.fillRect(Math.random() * W, Math.random() * H, 1 + Math.random() * 2.5, .6 + Math.random());
+      }
+      ruled(x, W, H, pad + size * .9 + 10, lh, -10, "rgba(176,120,64,.2)", "rgba(0,0,0,0)");
+      x.strokeStyle = "rgba(176,120,64,.3)"; x.lineWidth = 1; x.strokeRect(14.5, 14.5, W - 29, H - 29);
     } else {
       const g = x.createLinearGradient(0, 0, W, H);
       g.addColorStop(0, NEON.bg); g.addColorStop(1, NEON.bg2);
@@ -107,7 +114,7 @@
       if (style === "night") {
         x.shadowColor = NEON.glow; x.shadowBlur = 18; x.fillStyle = NEON.glowFill;
         x.fillText(l, lx, y); x.shadowBlur = 0; x.fillStyle = NEON.ink; x.fillText(l, lx, y);
-      } else { x.fillStyle = "#2a2440"; x.fillText(l, lx, y); }
+      } else { x.fillStyle = "#5a1f14"; x.fillText(l, lx, y); }
     });
     // filename: short hash of text + style, so the English never shows in the filename
     const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(style + (style === "night" ? neonHue() : "") + "\n" + text));

@@ -89,11 +89,18 @@ h2{font-size:clamp(24px,4vw,34px);line-height:1.1;margin:0 0 10px}
 
 /* the output box previews the chosen export style */
 .out{transition:background .35s,color .35s,border-color .35s}
-.out[data-look=paper]{--rule:1.45em;padding-left:46px;color:#2a2440;text-shadow:none;border:1px solid rgba(120,90,40,.25);
+/* Paper: warm letter paper, faint ochre rules, red-brown ink, a wax seal (seal is on-screen only) */
+.out[data-look=paper]{--rule:1.45em;position:relative;padding-left:22px;padding-bottom:26px;margin-bottom:14px;color:#5a1f14;text-shadow:none;border:1px solid rgba(150,100,50,.28);
+  box-shadow:inset 0 0 0 6px #f8eedc,inset 0 0 0 7px rgba(176,120,64,.3);
   background:
-    linear-gradient(90deg,transparent 30px,rgba(214,80,80,.42) 30px 31.5px,transparent 31.5px),
-    repeating-linear-gradient(180deg,transparent 0 calc(var(--rule)*.5 + .42em),rgba(90,130,190,.32) calc(var(--rule)*.5 + .42em) calc(var(--rule)*.5 + .42em + 1.5px),transparent calc(var(--rule)*.5 + .42em + 1.5px) var(--rule)) 0 12px/100% var(--rule) repeat-y,
-    radial-gradient(circle at 50% 50%,rgba(255,255,255,.35),rgba(120,90,40,.12)) #f6efe0}
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .27 0 0 0 0 .12 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    repeating-linear-gradient(180deg,transparent 0 calc(var(--rule)*.5 + .42em),rgba(176,120,64,.2) calc(var(--rule)*.5 + .42em) calc(var(--rule)*.5 + .42em + 1px),transparent calc(var(--rule)*.5 + .42em + 1px) var(--rule)) 0 12px/100% var(--rule) repeat-y,
+    radial-gradient(ellipse at 50% 40%,rgba(255,252,242,.6),rgba(160,105,50,.1)) #f8eedc}
+.out[data-look=paper]:not(:empty)::after{content:"t";position:absolute;right:14px;bottom:-22px;width:46px;height:46px;display:grid;place-items:center;
+  font:24px/1 "Trish Script",serif;color:#ffd8c2;text-shadow:0 1px 0 rgba(90,10,0,.5);transform:rotate(-10deg);
+  border-radius:48% 52% 46% 54%/52% 46% 54% 48%;
+  background:radial-gradient(circle at 34% 30%,#ec6a48,#c0341c 55%,#8e200e);
+  box-shadow:inset 0 0 0 4px rgba(120,20,5,.35),inset 0 -3px 6px rgba(60,0,0,.35),0 4px 10px rgba(110,40,10,.35)}
 .out[data-look=night]{--rule:1.45em;padding-left:46px;color:#ffe9dc;border:1px solid rgba(255,100,60,.35);
   text-shadow:0 0 6px rgba(255,92,48,.9),0 0 18px rgba(255,80,40,.6);
   background:
@@ -111,7 +118,7 @@ html[data-theme=aurora] .out[data-look=night]:empty::before{color:#8a9cc0}
 .out .sign{text-align:right}
 .letterbox{margin-top:18px;padding-top:18px;border-top:1px dashed var(--line)}
 .letterbox>.note{margin:0}
-.out[data-look=paper]:empty::before{color:#8a7a70}
+.out[data-look=paper]:empty::before{color:#9a7a64}
 #typed:empty::before{content:"";display:inline-block;width:3px;height:1.1em;margin-right:8px;vertical-align:-.15em;background:var(--c1);animation:caret 1s steps(1) infinite}
 #typed:empty::after{content:"Start typing, or tap the symbols below";width:auto;height:auto;margin:0;background:none;animation:none;font:16px "Space Grotesk",sans-serif;color:var(--soft);text-shadow:none;vertical-align:.4em}
 .kbdhint{margin-left:8px;font-size:12px;color:var(--soft);font-weight:400}
@@ -133,3 +140,13 @@ html[data-theme=aurora] .out[data-look=night]:empty::before{color:#8a9cc0}
 .tip p{margin:0 0 12px}
 .tip stripe-buy-button{display:inline-block;line-height:0;border-radius:12px;overflow:hidden;box-shadow:0 0 0 1px rgba(var(--c1r),.45),0 12px 44px rgba(var(--c1r),calc(.4*var(--glow)))}
 html[data-theme="ember"] .tip stripe-buy-button,html[data-theme="aurora"] .tip stripe-buy-button{opacity:.88}
+/* phones: compact 7-column keyboard that stays at the bottom of the screen while you type,
+   so Space and ⌫ never need a scroll */
+@media (max-width:600px){
+  .keys{grid-template-columns:repeat(7,1fr);gap:5px;position:sticky;bottom:0;z-index:3;margin:12px -12px 0;
+    padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line);border-radius:14px 14px 0 0;box-shadow:0 -8px 20px var(--shadow)}
+  .keys button{min-height:46px;font-size:26px;border-radius:10px;padding:4px 0}
+  .keys button i{top:3px;left:4px;font-size:9px}
+  .keys .wide2{order:1;grid-column:span 2;font-size:22px}
+  .keys .wide{order:2;grid-column:1/-1;font-size:15px;min-height:42px}
+}
