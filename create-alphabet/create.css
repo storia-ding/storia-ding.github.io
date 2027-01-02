@@ -70,3 +70,47 @@
 .write{margin-top:34px}
 .out.live{font-family:"Patrick Hand",cursive;font-size:clamp(34px,6vw,52px);line-height:1.35}
 .out.live:empty::before{content:"Your writing shows up here"}
+
+/* share link */
+.share{border-top:1px dashed var(--line);padding-top:26px}
+.share p{max-width:62ch}
+.share .linkout{max-width:620px}
+.share .stale{color:var(--c1)}
+.share .btn:disabled{opacity:.45;cursor:default;box-shadow:none;transform:none}
+.share .fields{max-width:620px;grid-template-columns:1fr}
+.share .fields .note{margin:0}
+.editing{margin:16px 0 0;padding:12px 16px;border:1px solid rgba(var(--c1r),.35);border-radius:12px;background:rgba(var(--c1r),.06);max-width:720px;font-size:14px}
+.editing a{color:var(--c1)}
+.saved a,.editing a{color:var(--c1);text-decoration:underline;text-underline-offset:2px}
+.mine{margin:18px 0 0}
+.mine>span{display:block;font-size:13px;color:var(--soft);margin-bottom:8px;letter-spacing:.04em}
+.mine .pick{position:relative}
+#mineBtn{display:inline-flex;align-items:center;gap:10px;font:15px "Space Grotesk",sans-serif;color:var(--fg);background:var(--well);border:1px solid var(--line);border-radius:999px;padding:8px 14px 8px 16px;min-height:40px;max-width:min(420px,78vw);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mineBtn::after{content:"";flex:none;width:7px;height:7px;border:solid var(--soft);border-width:0 1.6px 1.6px 0;transform:translateY(-2px) rotate(45deg);transition:transform .15s}
+#mineBtn[aria-expanded=true]::after{transform:translateY(2px) rotate(-135deg)}
+#mineBtn:hover,#mineBtn[aria-expanded=true]{border-color:rgba(var(--c1r),.55)}
+.mine .menu{position:absolute;z-index:20;top:calc(100% + 6px);left:0;min-width:240px;max-width:min(360px,88vw);max-height:60vh;overflow:auto;margin:0;padding:6px;list-style:none;background:var(--bg);border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 40px rgba(var(--c1r),.16),0 2px 8px rgba(0,0,0,.06)}
+.mine .menu button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font:15px "Space Grotesk",sans-serif;color:var(--fg);background:none;border:0;border-radius:10px;padding:9px 12px 9px 34px;cursor:pointer;position:relative}
+.mine .menu button:hover,.mine .menu button:focus-visible{background:rgba(var(--c1r),.08);outline:none}
+.mine .menu button[aria-checked=true]{font-weight:600}
+.mine .menu button[aria-checked=true]::before{content:"";position:absolute;left:14px;top:50%;width:5px;height:10px;border:solid var(--c1);border-width:0 2px 2px 0;transform:translateY(-65%) rotate(45deg)}
+.mine .menu small{margin-left:auto;font-weight:400;font-size:12px;color:var(--soft)}
+.mine .menu .add{color:var(--c1)}
+.mine .menu .sep{height:1px;background:var(--line);margin:6px 8px}
+
+/* batch printing: a quiet footer link and its dialog */
+.foot .faint{margin-left:14px;opacity:.35;font-size:12px}
+.foot .faint:hover{opacity:.8}
+.batch{max-width:min(460px,92vw);padding:22px 24px;border:1px solid var(--line);border-radius:18px;background:var(--bg);color:var(--fg);box-shadow:0 20px 60px var(--shadow)}
+.batch::backdrop{background:rgba(0,0,0,.35)}
+.batch h3{margin:0 0 8px}
+.batch .fields{grid-template-columns:1fr}
+.batch .qrbox{display:flex;justify-content:center;margin:10px 0}
+.batch .qrbox canvas{width:200px;height:200px;border-radius:8px}
+.batch textarea{width:100%;margin-top:12px;font:12px ui-monospace,monospace;border:1px solid var(--line);border-radius:10px;background:var(--well);color:var(--fg);padding:8px}
+.batch .row{margin-top:14px}
+.batch .setkey{font:600 17px ui-monospace,monospace;letter-spacing:.06em;text-align:center;padding:10px;border:1px dashed var(--line);border-radius:10px;user-select:all;word-break:break-all}
+.batch details{margin:4px 0 8px;font-size:13px;color:var(--soft)}
+.batch summary{cursor:pointer}
+.batch #batchMsg.bad{color:var(--c1);font-weight:600}
+.batch input.bad{border-color:var(--c1);box-shadow:0 0 0 3px rgba(var(--c1r),.18)}

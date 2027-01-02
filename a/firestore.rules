@@ -1,0 +1,53 @@
+rules_version = '2';
+// Shared alphabets (storia-ding.github.io/a/). Paste into Firebase console → Firestore → Rules.
+// Anyone may open an alphabet by its id; nobody can list them. Changing one needs its edit key,
+// which the browser derives from the passphrase chosen when the link was made: the alphabet keeps
+// only kh = SHA-256(key) (uppercase hex). An update is a batch that also writes the key to
+// edits/{id}, a document nobody can read; the rules hash it and compare (get() there sees the alphabet
+// as it was before the batch). Fonts are capped at 300 KB.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function idOk(id) { return id.matches('^[A-Za-z0-9]{8}$'); }
+    function fields() { return ['name', 'ttf', 'drawn', 'words', 'kh', 'v', 'created', 'updated']; }
+    function valid(d) {
+      return d.keys().hasOnly(fields()) && d.keys().hasAll(fields())
+        && d.name is string && d.name.size() > 0 && d.name.size() <= 60
+        && d.ttf is bytes && d.ttf.size() > 0 && d.ttf.size() <= 307200
+        && d.drawn is string && d.drawn.size() <= 26 && d.drawn.matches('^[a-z]*$')
+        && d.words is list && d.words.size() <= 60
+        && d.kh is string && d.kh.matches('^[0-9A-F]{64}$')
+        && d.v == 1
+        && d.updated == request.time;
+    }
+    function keyOk(k, id) {
+      return k is string && k.size() == 43
+        && hashing.sha256(k).toHexString() == get(/databases/$(database)/documents/alphabets/$(id)).data.kh;
+    }
+
+    match /alphabets/{id} {
+      allow get: if idOk(id);
+      allow list: if false;
+      allow create: if idOk(id)
+        && valid(request.resource.data)
+        && request.resource.data.created == request.time;
+      // the key must be written in this same batch (at == request.time), not left over from an earlier edit;
+      // it is checked against the old kh, so a new kh (a new passphrase) needs the old key
+      allow update: if valid(request.resource.data)
+        && request.resource.data.created == resource.data.created
+        && getAfter(/databases/$(database)/documents/edits/$(id)).data.at == request.time
+        && hashing.sha256(getAfter(/databases/$(database)/documents/edits/$(id)).data.k).toHexString() == resource.data.kh;
+    }
+
+    match /edits/{id} {
+      allow read: if false;
+      allow create, update: if idOk(id)
+        && request.resource.data.keys().hasOnly(['k', 'at']) && request.resource.data.keys().hasAll(['k', 'at'])
+        && request.resource.data.at == request.time
+        && keyOk(request.resource.data.k, id);
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

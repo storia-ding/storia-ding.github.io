@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>An alphabet · storia-ding</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="A hand-drawn alphabet made in Create your alphabet. Write in it, read it back, send letters in it.">
+<link rel="stylesheet" href="../assets/theme.css?v=4">
+<script src="../assets/theme.js?v=4"></script>
+<script src="../assets/analytics.js?v=1"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../trish-script/style.css?v=25">
+<link rel="stylesheet" href="a.css?v=2">
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+
+<header class="wrap top">
+  <a class="back" href="../">← Storia Lab</a>
+  <div class="eyebrow">a hand-drawn alphabet</div>
+  <h1 id="aname">&nbsp;</h1>
+  <p class="lead" id="alead">Opening the alphabet…</p>
+  <div class="sig tt" id="asig" aria-hidden="true"></div>
+  <div class="editrow" id="editRow" hidden>
+    <button class="btn" id="editBtn" type="button">Edit this alphabet</button>
+    <form class="editbox" id="editBox" hidden>
+      <label for="editPass">Passphrase</label>
+      <div class="row"><input id="editPass" type="password" autocomplete="current-password" required><button class="btn main" type="submit">Open the editor</button></div>
+      <p class="note" id="editMsg" role="status">The one chosen when this link was made.</p>
+    </form>
+  </div>
+</header>
+
+<main class="wrap" id="main" hidden>
+  <div class="tabs" role="tablist" aria-label="Tools">
+    <button role="tab" id="tab-enc" aria-controls="pane-enc" aria-selected="true">Encode</button>
+    <button role="tab" id="tab-dec" aria-controls="pane-dec" aria-selected="false">Decode</button>
+    <button role="tab" id="tab-img" aria-controls="pane-img" aria-selected="false">Scan</button>
+  </div>
+
+  <!-- English → Trish -->
+  <section class="panel" id="pane-enc" role="tabpanel" aria-labelledby="tab-enc">
+    <div class="grid2">
+      <div>
+        <label for="src">Type English (numbers and punctuation stay as they are)</label>
+        <textarea id="src" spellcheck="false"></textarea>
+      </div>
+      <div>
+        <label>In <span class="nm">this alphabet</span></label>
+        <div class="out tt" id="out" aria-live="polite"></div>
+      </div>
+    </div>
+    <div class="row">
+      <span class="seg" role="group" aria-label="Style">
+        <button class="chip" data-style="paper" aria-pressed="true">Paper</button>
+        <button class="chip" data-style="night" aria-pressed="false">Neon</button>
+      </span>
+      <button class="btn main" id="saveImg">Save as image</button>
+      <button class="btn" id="copy">Copy English</button>
+      <button class="btn" id="asLetter" aria-expanded="false" aria-controls="letterbox">Send as a letter ▾</button>
+      <span class="note" id="msg" role="status"></span>
+    </div>
+    <div class="letterbox" id="letterbox" hidden>
+      <p class="note">Turn it into a link: it opens as a sealed envelope, then the letter writes itself in <span class="nm">this alphabet</span>. The English stays hidden until it's decoded.</p>
+      <div class="fields">
+        <div><label for="lfrom">Sign it <span class="opt">optional</span></label><input id="lfrom" autocomplete="off"></div>
+        <div><label for="lpass">Passphrase <span class="opt">optional</span></label><input id="lpass" autocomplete="off" placeholder="leave empty for no lock"></div>
+        <div class="wide" id="lhintRow" hidden><label for="lhint">Passphrase hint <span class="opt">optional · shown on the envelope, anyone with the link can see it</span></label><input id="lhint" autocomplete="off" placeholder="e.g. the name of our song"></div>
+      </div>
+      <div class="row">
+        <button class="btn main" id="mklink">Create link</button>
+        <span class="note" id="msgL" role="status"></span>
+      </div>
+      <div class="linkout" id="linkout" hidden>
+        <input id="lurl" readonly aria-label="Letter link">
+        <div class="row">
+          <button class="btn main" id="copyL">Copy link</button>
+          <a class="btn" id="openL" target="_blank" rel="noopener">Open it</a>
+        </div>
+        <p class="note" id="lnote"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Trish → English (keyboard) -->
+  <section class="panel" id="pane-dec" role="tabpanel" aria-labelledby="tab-dec" hidden>
+    <label>Your symbols <span class="kbdhint"><kbd>A</kbd>–<kbd>Z</kbd> on your keyboard works too</span></label>
+    <div class="typed tt" id="typed"></div>
+    <label>In English</label>
+    <div class="decoded" id="decoded" aria-live="polite"></div>
+    <div class="keys" id="keys"></div>
+    <div class="row">
+      <button class="btn" id="clear">Clear</button>
+      <button class="btn" id="copyDec">Copy English</button>
+      <span class="note" id="msgDec" role="status"></span>
+    </div>
+  </section>
+
+  <!-- Image → English -->
+  <section class="panel" id="pane-img" role="tabpanel" aria-labelledby="tab-img" hidden>
+    <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose or drop an image">
+      <input type="file" id="file" accept="image/*" hidden>
+      <div class="drop-in">
+        <div class="tt big" aria-hidden="true">scan</div>
+        <b>Drop an image here, or click to choose one</b>
+        <span class="note">You can also paste (⌘V / Ctrl+V). Images saved from this page read best; for handwriting, shoot straight on against a plain background.</span>
+      </div>
+    </div>
+    <div class="scan" id="scan" hidden>
+      <div class="scanview"><canvas id="scanCanvas"></canvas><div class="beam" id="beam"></div></div>
+      <div>
+        <label>Recognised English</label>
+        <div class="decoded" id="imgOut" aria-live="polite"></div>
+        <p class="note" id="imgInfo"></p>
+        <div class="row">
+          <button class="btn" id="copyImg">Copy English</button>
+          <button class="btn" id="toEnc">Edit in English → Trish</button>
+          <button class="btn" id="again">Try another</button>
+          <span class="note" id="msgImg" role="status"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+
+<section class="dl" id="dl" hidden>
+  <div class="wrap dlgrid">
+    <div>
+      <h2>Get the font</h2>
+      <p>Install it, then pick “<span class="nm">this alphabet</span>” anywhere you can choose a font (Word, Pages, Notes, Photoshop…). Type English on a normal keyboard and it shows up in these symbols. Upper and lower case use the same symbol.</p>
+      <ol>
+        <li>Mac: double-click the .ttf file and click “Install Font”.</li>
+        <li>Windows: right-click the .ttf file and choose “Install”.</li>
+        <li>People without the font only see English, so send images or letter links when sharing.</li>
+      </ol>
+      <div class="row">
+        <button class="btn main" id="dlTtf">Download the font</button>
+        <span class="note" id="dlInfo"></span>
+      </div>
+      <p class="note mk">Want one of your own? <a href="../create-alphabet/">Create your alphabet</a>: draw 26 letters and get a link like this one.</p>
+    </div>
+  </div>
+</section>
+
+<div class="wrap missing" id="missing" hidden>
+  <h2 id="missT">No alphabet here</h2>
+  <p id="missP">This link doesn't point to an alphabet. It may have been cut short when it was shared.</p>
+  <a class="btn main" href="../create-alphabet/">Create your alphabet</a>
+</div>
+
+<div class="tip wrap">
+  <p>Inspire us to build more</p>
+  <stripe-buy-button buy-button-id="buy_btn_1UsZSPDm1pcVJ6YdN31v8DPM" publishable-key="pk_live_51UsVTUDm1pcVJ6Yd29fj2mvnt6r8kckjRDBC1uAHB139LwcTzp2fjlOKhnYOw6ni0OWdCzVvMef1iCdKJG63ogQM006GsvOZYG"></stripe-buy-button>
+</div>
+<script async src="https://js.stripe.com/v3/buy-button.js"></script>
+<footer class="wrap foot"><a href="../">Storia Lab</a></footer>
+
+<script src="config.js?v=1"></script>
+<script src="share.js?v=6"></script>
+<script src="eye.js?v=1"></script>
+<script src="alpha.js?v=1"></script>
+<script src="letter.js?v=1"></script>
+<script src="recognize.js?v=1"></script>
+<script src="app.js?v=3"></script>
+</body>
+</html>

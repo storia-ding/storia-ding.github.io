@@ -7,10 +7,11 @@
 <meta name="description" content="Create your own alphabet: draw a symbol for each letter or scan a paper template, give words their own symbols, and download it as a TTF font.">
 <link rel="stylesheet" href="../assets/theme.css?v=4">
 <script src="../assets/theme.js?v=4"></script>
+<script src="../assets/analytics.js?v=1"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../trish-script/style.css?v=25">
-<link rel="stylesheet" href="create.css?v=1">
+<link rel="stylesheet" href="create.css?v=13">
 </head>
 <body>
 
@@ -19,10 +20,12 @@
   <div class="eyebrow">app 02 · alphabet</div>
   <h1>Create your alphabet</h1>
   <p class="lead">Draw a symbol for every letter, give your favourite words a symbol of their own, then write in a script only you made. Download it as a font and type with it anywhere.</p>
+  <nav class="mine" id="mine" aria-label="Your alphabets" hidden></nav>
   <div class="namebar">
     <div><label for="aname">Name your alphabet</label><input id="aname" maxlength="40" autocomplete="off" placeholder="My Alphabet"></div>
     <span class="saved" id="saved" role="status">Saved on this device · nothing is uploaded</span>
   </div>
+  <p class="editing" id="editNote" role="status" hidden></p>
 </header>
 
 <main class="wrap">
@@ -36,7 +39,7 @@
       <div class="step">
         <h3><i>1</i>Print the template</h3>
         <canvas id="tpl" width="420" height="594" aria-label="Template preview"></canvas>
-        <p>One A4 page: a box for each letter and 4 for word symbols. Keep the black corner squares visible.</p>
+        <p>One A4 page: letters on top, up to 14 word symbols below. Keep the black corner squares visible.</p>
         <button class="btn main" id="tplBtn">Download template (PDF)</button>
       </div>
       <div class="step">
@@ -140,6 +143,26 @@
       </div>
       <p class="note">Importing a .ttf, .otf or .woff turns its A–Z into your starting shapes; you can redraw any of them.</p>
     </div>
+    <div class="share" id="share">
+      <h2>Share it as a link</h2>
+      <p>Get a page of its own for your alphabet, like Trish Script's. Anyone with the link can write in it, read it back, scan it, and send letters in it. Only the font is stored online; what people write stays inside their own links.</p>
+      <div class="fields" id="passBox">
+        <div><label for="pubPass" id="passLabel">Edit passphrase</label><input id="pubPass" type="password" autocomplete="new-password" minlength="6" maxlength="200" placeholder="At least 6 characters"></div>
+        <p class="note wide" id="passNote">You'll need it to change this alphabet later, from any device. It can't be recovered, so keep it somewhere safe.</p>
+      </div>
+      <div class="row">
+        <button class="btn main" id="pubBtn">Publish and get a link</button>
+        <span class="note" id="pubMsg" role="status"></span>
+      </div>
+      <div class="linkout" id="pubOut" hidden>
+        <input id="pubUrl" readonly aria-label="Share link">
+        <div class="row">
+          <button class="btn main" id="pubCopy">Copy link</button>
+          <a class="btn" id="pubOpen" target="_blank" rel="noopener">Open it</a>
+        </div>
+        <p class="note" id="pubNote"></p>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -148,15 +171,20 @@
   <stripe-buy-button buy-button-id="buy_btn_1UsZSPDm1pcVJ6YdN31v8DPM" publishable-key="pk_live_51UsVTUDm1pcVJ6Yd29fj2mvnt6r8kckjRDBC1uAHB139LwcTzp2fjlOKhnYOw6ni0OWdCzVvMef1iCdKJG63ogQM006GsvOZYG"></stripe-buy-button>
 </div>
 <script async src="https://js.stripe.com/v3/buy-button.js"></script>
-<footer class="wrap foot"><a href="../">Storia Lab</a></footer>
+<footer class="wrap foot"><a href="../">Storia Lab</a><a href="?batch" id="batchLink" class="faint">batch</a></footer>
 
 <script src="ink.js?v=1"></script>
 <script src="trace.js?v=1"></script>
 <script src="ttf.js?v=1"></script>
 <script src="font.js?v=1"></script>
-<script src="template.js?v=1"></script>
-<script src="scan.js?v=1"></script>
+<script src="qr.js?v=1"></script>
+<script src="template.js?v=14"></script>
+<script src="scan.js?v=5"></script>
 <script src="store.js?v=1"></script>
-<script src="app.js?v=1"></script>
+<script src="../a/config.js?v=1"></script>
+<script src="../a/share.js?v=6"></script>
+<script src="../a/eye.js?v=1"></script>
+<script src="app.js?v=15"></script>
+<script src="batch.js?v=8"></script>
 </body>
 </html>

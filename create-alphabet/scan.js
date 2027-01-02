@@ -4,7 +4,7 @@
  * dropping the light-grey guides and box borders.
  */
 (function () {
-  const { PAGE, MARK, boxes } = window.Template;
+  const { PAGE, MARK, TITLE, boxes, C128, BAR, SPLIT, barWidth, bars } = window.Template;
 
   function grayOf(img, maxSide) {
     const s = Math.min(1, maxSide / Math.max(img.width, img.height));
@@ -108,6 +108,44 @@
     };
   }
 
+  // The ID barcodes (Code 128 set B) at both ends of the divider: read a few lines across each,
+  // take the first that checks out.
+  const BY = new Map(C128.map((p, v) => [p, v]));
+  function readBar(H, at) {
+    const [l, r] = bars(), w = barWidth("XXXXXXXX");
+    for (const x0 of [r, l]) { const id = readOne(H, at, x0 - 3, x0 + w + 3); if (id) return id; }
+    return null;
+  }
+  function readOne(H, at, x0, x1) {
+    const step = .04;
+    for (const dy of [0, -1.5, 1.5, -2.5, 2.5, -.8, .8]) {
+      const v = [];
+      for (let x = x0; x <= x1; x += step) { const [u, w] = H(x, SPLIT + dy); v.push(at(u, w)); }
+      const lo = Math.min(...v), hi = Math.max(...v); if (hi - lo < .2) continue;
+      const t = (lo + hi) / 2, runs = [];
+      let dark = v[0] < t, n = 0;
+      for (const l of v) { if ((l < t) === dark) n++; else { runs.push([dark, n]); dark = !dark; n = 1; } }
+      runs.push([dark, n]);
+      while (runs.length && !runs[0][0]) runs.shift();
+      while (runs.length && !runs[runs.length - 1][0]) runs.pop();
+      const w = runs.map(r => r[1]);
+      if (w.length < 13 || (w.length - 7) % 6) continue;
+      const vals = [];
+      for (let i = 0; i + 6 <= w.length - 7; i += 6) {
+        const g = w.slice(i, i + 6), m = g.reduce((a, b) => a + b, 0) / 11;
+        vals.push(BY.get(g.map(x => Math.max(1, Math.min(4, Math.round(x / m)))).join("")));
+      }
+      const stop = w.slice(-7), ms = stop.reduce((a, b) => a + b, 0) / 13;
+      if (stop.map(x => Math.max(1, Math.min(4, Math.round(x / ms)))).join("") !== C128[106]) continue;
+      const data = vals.slice(1, -1), check = vals[vals.length - 1];
+      if (vals[0] !== 104 || check === undefined || data.some(x => x === undefined || x > 94)) continue;
+      if (data.reduce((s, x, i) => s + x * (i + 1), 104) % 103 !== check) continue;
+      const id = data.map(x => String.fromCharCode(x + 32)).join("");
+      if (/^[A-Za-z0-9]{8}$/.test(id)) return id;
+    }
+    return null;
+  }
+
   async function read(img, N) {
     const small = grayOf(img, 1100);
     const m = findMarks(small);
@@ -123,11 +161,12 @@
       const paper = Float32Array.from(v).sort()[Math.floor(v.length * .9)];
       return v.filter(l => l < paper * .8).length / v.length;
     };
-    const top = dark(H0, 28, 14, 120, 42), bottom = dark(H0, PAGE.w - 120, PAGE.h - 42, PAGE.w - 28, PAGE.h - 14);
+    const [tx0, ty0, tx1, ty1] = TITLE;          // the title strip, and where it would be if the page were upside down
+    const top = dark(H0, tx0, ty0, tx1, ty1), bottom = dark(H0, PAGE.w - tx1, PAGE.h - ty1, PAGE.w - tx0, PAGE.h - ty0);
     const flipped = bottom > .01 && bottom > top * 2;
     if (flipped) pts = [pts[3], pts[2], pts[1], pts[0]];
     const H = flipped ? homography(MARK.at, pts) : H0;
-    const res = { ok: true, flipped, corners: pts.map(([x, y]) => [x / big.s, y / big.s]), letters: {}, words: [] };
+    const res = { ok: true, flipped, id: readBar(H, at), corners: pts.map(([x, y]) => [x / big.s, y / big.s]), letters: {}, words: [] };
     for (const b of boxes) {
       const a = new Uint8Array(N * N), lum = new Float32Array(N * N);
       for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {

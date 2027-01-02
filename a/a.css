@@ -1,0 +1,32 @@
+/* A shared alphabet: Trish Script's page with the alphabet's own font ("Alpha", loaded by alpha.js).
+ * Letters the alphabet has no symbol for fall back to Patrick Hand. */
+.tt,.keys button,.out[data-look=paper]:not(:empty)::after{font-family:"Alpha","Patrick Hand",cursive}
+h1{overflow-wrap:anywhere;padding-bottom:.08em}
+.out[data-look=paper]:not(:empty)::after{content:var(--seal,"")}
+.keys button.wk{grid-column:span 2;font-size:30px;overflow:hidden}
+.keys button.wk i{text-transform:lowercase}
+.mk{margin-top:18px}
+.mk a{color:var(--c1)}
+.missing{position:relative;z-index:1;text-align:center;padding-top:40px;padding-bottom:40px}
+.missing p{color:var(--soft);max-width:46ch;margin:0 auto 18px}
+/* Drawn glyphs sit in about half the em, so they read smaller than Trish Script: scale them up ~1.5x. */
+.sig{font-size:clamp(45px,7.5vw,69px)}
+.out{font-size:clamp(51px,9vw,75px)}
+.typed{font-size:63px}
+.keys button{font-size:57px}
+.keys button.wk{font-size:44px}
+.keys .wide{font-size:18px}
+.keys .wide2{font-size:26px}
+.out[data-look=paper]:not(:empty)::after{font-size:32px}
+@media (max-width:600px){
+  .keys button{font-size:39px}
+  .keys button.wk{font-size:30px}
+  .keys .wide2{font-size:22px}
+  .keys .wide{font-size:15px}
+}
+.editrow{margin-top:18px}
+.editbox{max-width:440px}
+.editbox .row{display:flex;gap:10px;flex-wrap:wrap}
+.editbox input{flex:1 1 200px;min-height:44px;border:1px solid var(--line);border-radius:999px;background:var(--well);color:var(--pen);padding:8px 16px;font:16px "Space Grotesk",sans-serif}
+.editbox label{margin-bottom:6px}
+.editbox .note{margin:8px 0 0}
