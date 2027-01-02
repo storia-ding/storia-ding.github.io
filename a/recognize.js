@@ -184,15 +184,16 @@
     const tr = tightRows(mask, W, xa, xb, ya, yb); if (!tr) return null;
     const w = xb - xa, h = tr[1] - tr[0];
     const f = feature(mask, W, xa, tr[0], w, h), ar = w / h;
-    let best = null, second = Infinity;
+    let best = null, second = Infinity, alt = "";
     for (const t of templates) {
       if (t.pieces < k) continue;
       const cost = (1 - dot(f, t.f)) + 0.35 * Math.abs(Math.log(ar / t.ar)) + 0.25 * Math.abs(Math.log((h / lineH) / t.hl));
-      if (!best || cost < best.cost) { if (best) second = Math.min(second, best.cost); best = { ch: t.ch, cost }; }
-      else if (cost < second) second = cost;
+      if (!best || cost < best.cost) { if (best && best.cost < second) { second = best.cost; alt = best.ch; } best = { ch: t.ch, cost }; }
+      else if (cost < second) { second = cost; alt = t.ch; }
     }
     if (!best) return null;
-    return { ch: best.ch, cost: best.cost, margin: second - best.cost, x: xa, y: tr[0], w, h };
+    // alt: the runner-up, so a readability test can say which symbol this one is mistaken for
+    return { ch: best.ch, alt, cost: best.cost, margin: second - best.cost, x: xa, y: tr[0], w, h };
   }
 
   // Guess a punctuation mark from where a piece sits on the line and how it's built

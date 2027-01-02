@@ -110,6 +110,11 @@
     say($("padMsg"), n ? `Removed ${n} speck${n > 1 ? "s" : ""}` : "No specks found");
     if (n) { drawPad(); refreshCur(); changed(); }
   };
+  $("photo").onclick = () => Photo.open({ glyph, done() { drawPad(); refreshCur(); changed(); say($("padMsg"), "Traced. Undo brings back what was here."); } });
+  ReadTest.init({
+    build: () => ({ ...InkFont.build(alphabet()), words: words.filter(w => /^[a-z]{2,24}$/.test(w.word) && !w.glyph.empty()).map(w => w.word) }),
+    select(ch) { select({ kind: "letter", key: ch }); $("studio").scrollIntoView({ behavior: "smooth", block: "start" }); },
+  });
   function step(d) {
     if (cur.kind === "letter") select({ kind: "letter", key: L[(L.indexOf(cur.key) + d + 26) % 26] });
     else if (words.length) { const i = words.findIndex(w => w.id === cur.key); select({ kind: "word", key: words[(i + d + words.length) % words.length].id }); }

@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../trish-script/style.css?v=25">
-<link rel="stylesheet" href="create.css?v=13">
+<link rel="stylesheet" href="create.css?v=16">
 </head>
 <body>
 
@@ -102,6 +102,7 @@
           <button class="btn" id="undo">Undo</button>
           <button class="btn" id="clr">Clear</button>
           <button class="btn" id="tidy">Remove specks</button>
+          <button class="btn" id="photo">From a photo</button>
           <span class="note" id="padMsg" role="status"></span>
         </div>
       </div>
@@ -127,6 +128,14 @@
       <button class="btn" id="copy">Copy English</button>
       <span class="note" id="msg" role="status"></span>
     </div>
+  </section>
+
+  <!-- Can it be read back? -->
+  <section class="readtest" aria-labelledby="rtTitle">
+    <h2 id="rtTitle">Can it be read back?</h2>
+    <p class="note">Your alphabet's page can read a photo of writing back into English. This test writes random words in your alphabet, roughens them up like a phone photo, and checks what comes back. Nothing is uploaded.</p>
+    <div class="row"><button class="btn" id="rtGo">Test readability</button><span class="note" id="rtMsg" role="status"></span></div>
+    <div id="rtOut" hidden></div>
   </section>
 </main>
 
@@ -184,7 +193,10 @@
 <script src="../a/config.js?v=1"></script>
 <script src="../a/share.js?v=6"></script>
 <script src="../a/eye.js?v=1"></script>
-<script src="app.js?v=15"></script>
+<script src="photo.js?v=1"></script>
+<script src="../a/recognize.js?v=3"></script>
+<script src="readtest.js?v=1"></script>
+<script src="app.js?v=16"></script>
 <script src="batch.js?v=8"></script>
 </body>
 </html>
