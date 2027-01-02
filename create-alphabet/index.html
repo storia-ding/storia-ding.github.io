@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Create your alphabet · storia-ding</title>
+<meta name="description" content="Create your own alphabet: draw a symbol for each letter or scan a paper template, give words their own symbols, and download it as a TTF font.">
+<link rel="stylesheet" href="../assets/theme.css?v=4">
+<script src="../assets/theme.js?v=4"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../trish-script/style.css?v=25">
+<link rel="stylesheet" href="create.css?v=1">
+</head>
+<body>
+
+<header class="wrap top">
+  <a class="back" href="../">← Storia Lab</a>
+  <div class="eyebrow">app 02 · alphabet</div>
+  <h1>Create your alphabet</h1>
+  <p class="lead">Draw a symbol for every letter, give your favourite words a symbol of their own, then write in a script only you made. Download it as a font and type with it anywhere.</p>
+  <div class="namebar">
+    <div><label for="aname">Name your alphabet</label><input id="aname" maxlength="40" autocomplete="off" placeholder="My Alphabet"></div>
+    <span class="saved" id="saved" role="status">Saved on this device · nothing is uploaded</span>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- Optional: paper template -->
+  <section class="paper" aria-labelledby="paperTitle">
+    <div class="paperhead">
+      <span><b id="paperTitle">Prefer pen and paper?</b> <span class="note">Print a template, fill in the boxes, upload a photo.</span><span class="opt2">optional</span></span>
+      <button class="btn" id="paperBtn" aria-expanded="false" aria-controls="steps">Use paper ▾</button>
+    </div>
+    <div class="steps" id="steps" hidden>
+      <div class="step">
+        <h3><i>1</i>Print the template</h3>
+        <canvas id="tpl" width="420" height="594" aria-label="Template preview"></canvas>
+        <p>One A4 page: a box for each letter and 4 for word symbols. Keep the black corner squares visible.</p>
+        <button class="btn main" id="tplBtn">Download template (PDF)</button>
+      </div>
+      <div class="step">
+        <h3><i>2</i>Fill in the boxes</h3>
+        <p>Use a dark pen or marker, and stay inside each box. The grey letters and lines disappear when scanned.</p>
+        <p>The dashed lines mark the top and the baseline. Letters that hang below the line (like g or y) can go under it.</p>
+        <p>For a word symbol, write the word on the line under the box. You'll type it in after scanning.</p>
+        <p>No printer? Draw boxes on plain paper and use the on-screen pad instead.</p>
+      </div>
+      <div class="step">
+        <h3><i>3</i>Upload a photo</h3>
+        <div class="shot" id="shot" hidden><canvas id="shotCv"></canvas></div>
+        <p class="found" id="found" role="status"></p>
+        <p>Shoot from straight above in good light. A slight angle is fine: the page is straightened using the corner squares.</p>
+        <button class="btn main" id="upBtn">Upload a photo</button>
+        <input type="file" id="upFile" accept="image/*" hidden>
+      </div>
+    </div>
+  </section>
+
+  <!-- Studio -->
+  <div class="tabs" role="tablist" aria-label="Symbols">
+    <button role="tab" id="tab-letters" aria-controls="studio" aria-selected="true">Letters</button>
+    <button role="tab" id="tab-words" aria-controls="studio" aria-selected="false">Word symbols</button>
+  </div>
+  <section class="panel" id="studio">
+    <div class="studio">
+      <div>
+        <div id="lettersPane">
+          <div class="cells" id="cells" role="group" aria-label="Letters"></div>
+          <div class="progress"><span id="prog">0 of 26 drawn</span><div class="bar"><i id="barfill"></i></div></div>
+        </div>
+        <div id="wordsPane" hidden>
+          <p class="hint">Give a whole word its own symbol. Words are swapped first, so “love” becomes one symbol. It works inside longer words too: “glove” becomes g + your love symbol. Letters only, a to z.</p>
+          <div class="words" id="words"></div>
+          <div class="row"><button class="btn" id="addw">+ Add a word symbol</button></div>
+        </div>
+      </div>
+      <div class="padwrap">
+        <div class="padhead">
+          <h2 id="curL" aria-live="polite">A</h2>
+          <div class="tools">
+            <button class="btn" id="prev" aria-label="Previous">←</button>
+            <button class="btn" id="next" aria-label="Next">→</button>
+          </div>
+        </div>
+        <div class="pad" id="pad">
+          <div class="ghost" id="ghost" aria-hidden="true">A</div>
+          <div class="guide" style="top:25%"><em>top</em></div>
+          <div class="guide" style="top:75%"><em>baseline</em></div>
+          <canvas id="cv" aria-label="Drawing pad"></canvas>
+        </div>
+        <div class="tools">
+          <span class="sizes" id="sizes" role="group" aria-label="Pen size">
+            <button data-s="8" aria-pressed="false" aria-label="Thin"><i style="width:5px;height:5px"></i></button>
+            <button data-s="14" aria-pressed="true" aria-label="Medium"><i style="width:9px;height:9px"></i></button>
+            <button data-s="22" aria-pressed="false" aria-label="Thick"><i style="width:14px;height:14px"></i></button>
+          </span>
+          <button class="btn" id="eraser" aria-pressed="false">Eraser</button>
+          <button class="btn" id="undo">Undo</button>
+          <button class="btn" id="clr">Clear</button>
+          <button class="btn" id="tidy">Remove specks</button>
+          <span class="note" id="padMsg" role="status"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Write with it -->
+  <section class="write">
+    <h2>Write with it</h2>
+    <div class="grid2">
+      <div>
+        <label for="src">Type English</label>
+        <textarea id="src" spellcheck="false">i love my glove</textarea>
+      </div>
+      <div>
+        <label>In <span id="nameOut">your alphabet</span></label>
+        <div class="out live" id="out" aria-live="polite"></div>
+        <p class="note">Letters you haven't drawn yet show up as normal letters.</p>
+      </div>
+    </div>
+    <div class="row">
+      <button class="btn main" id="saveImg">Save as image</button>
+      <button class="btn" id="copy">Copy English</button>
+      <span class="note" id="msg" role="status"></span>
+    </div>
+  </section>
+</main>
+
+<section class="dl">
+  <div class="wrap dlgrid">
+    <div>
+      <h2>Your font</h2>
+      <p>Download your alphabet as a TrueType font and install it: double-click the .ttf on a Mac, or right-click and choose “Install” on Windows. Then pick it anywhere you can choose a font. Word symbols work in most apps (in Word, turn on ligatures under Font → Advanced).</p>
+      <div class="row">
+        <button class="btn main" id="dlTtf">Download .ttf</button>
+        <button class="btn" id="impBtn">Import a font file…</button>
+        <input type="file" id="impFile" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2" hidden>
+        <span class="note" id="fontMsg" role="status"></span>
+      </div>
+      <p class="note">Importing a .ttf, .otf or .woff turns its A–Z into your starting shapes; you can redraw any of them.</p>
+    </div>
+  </div>
+</section>
+
+<div class="tip wrap">
+  <p>Inspire us to build more</p>
+  <stripe-buy-button buy-button-id="buy_btn_1UsZSPDm1pcVJ6YdN31v8DPM" publishable-key="pk_live_51UsVTUDm1pcVJ6Yd29fj2mvnt6r8kckjRDBC1uAHB139LwcTzp2fjlOKhnYOw6ni0OWdCzVvMef1iCdKJG63ogQM006GsvOZYG"></stripe-buy-button>
+</div>
+<script async src="https://js.stripe.com/v3/buy-button.js"></script>
+<footer class="wrap foot"><a href="../">Storia Lab</a></footer>
+
+<script src="ink.js?v=1"></script>
+<script src="trace.js?v=1"></script>
+<script src="ttf.js?v=1"></script>
+<script src="font.js?v=1"></script>
+<script src="template.js?v=1"></script>
+<script src="scan.js?v=1"></script>
+<script src="store.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>
