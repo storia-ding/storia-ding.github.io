@@ -1,8 +1,9 @@
 /* Image recognizer for a shared alphabet (adapted from Trish Script's) — runs fully in the browser.
  * Templates come from the alphabet's own font ("Alpha", with Patrick Hand for undrawn letters),
  * plus one template per word symbol, so a word symbol reads back as the whole word.
- * Call TT.setup({ words }) before the first recognize(). Size limits adapt to the alphabet,
- * since hand-drawn letters can be small or thin in ways Trish Script's never are.
+ * Call TT.setup({ words, tuned }) before the first recognize(). Size limits adapt to the alphabet,
+ * since hand-drawn letters can be small or thin in ways Trish Script's never are; tuned: true keeps
+ * the fixed limits hand-tuned for Trish Script instead (every symbol about 0.95 of a line tall).
  * Steps: grayscale → Otsu threshold → split lines (row projection) → split columns
  * (column projection) → dynamic programming picks how to group column pieces into
  * glyphs (a glyph may have up to 3 separate strokes side by side) by matching each
@@ -11,7 +12,7 @@
 (function () {
   const FONT = '"Alpha", "Patrick Hand"';
   const LETTERS = "abcdefghijklmnopqrstuvwxyz";
-  let WORDS = [];
+  let WORDS = [], TUNED = false;
   // limits, measured from the templates in ready(): relative to the tallest line the alphabet can make
   const lim = { thin: 0.2, smallH: 0.3, smallW: 0.35, maxW: 2.6, pieces: 3 };
   const S = 32;           // feature grid size
@@ -89,6 +90,7 @@
     // the span a full line of this alphabet covers, and each symbol's share of it
     const top = Math.min(...out.map(t => t.top)), bot = Math.max(...out.map(t => t.bot)), span = bot - top;
     for (const t of out) { t.hl = (t.bot - t.top) / span; t.wl = t.wr / span; }
+    if (TUNED) { for (const t of out) t.hl = 0.95; Object.assign(lim, { thin: 0.2, smallH: 0.3, smallW: 0.35, maxW: 2.6, pieces: 3 }); return out; }
     const minH = Math.min(...out.map(t => t.hl)), minW = Math.min(...out.map(t => t.wl));
     lim.thin = Math.min(0.2, minW * 0.6);
     lim.smallH = Math.min(0.3, minH * 0.6); lim.smallW = Math.min(0.35, minW * 0.9);
@@ -96,7 +98,7 @@
     lim.pieces = Math.min(8, Math.max(3, ...out.map(t => t.pieces)));
     return out;
   }
-  function setup(o) { WORDS = (o && o.words || []).filter(w => /^[a-z]{2,24}$/.test(w)); templates = null; }
+  function setup(o) { WORDS = (o && o.words || []).filter(w => /^[a-z]{2,24}$/.test(w)); TUNED = !!(o && o.tuned); templates = null; }
   async function ready() {
     if (templates) return;
     await document.fonts.load(`120px ${FONT}`, LETTERS + WORDS.join(""));

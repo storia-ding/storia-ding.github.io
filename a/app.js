@@ -1,17 +1,22 @@
-/* A shared alphabet's page: Trish Script's app, driven by the alphabet loaded in alpha.js. */
+/* An alphabet's page, driven by the alphabet loaded in alpha.js: a shared one (/a/?id=), or a built-in one
+ * (Trish Script), whose page keeps its own markup and words and passes its settings in window.ALPHABET:
+ *   tuned: the recognizer keeps the limits hand-tuned for it, encodeSize: px of the image export. */
 (async function () {
   const $ = id => document.getElementById(id);
   const FONT = '"Alpha", "Patrick Hand"';
   let A;
   try { A = await window.Alpha; }
   catch (e) {
+    if (window.ALPHABET) { console.error(e); return; }
     $("aname").textContent = "No alphabet here"; $("alead").textContent = ""; $("missing").hidden = false;
     $("missT").textContent = e.code === "missing" ? "This alphabet isn't here" : "No alphabet here";
     $("missP").textContent = e.code === "missing" ? "Nothing is stored under this link. Check that it was copied in full." : e.code === "noid" ? "This link doesn't point to an alphabet. It may have been cut short when it was shared." : "Couldn't load the alphabet. Check your connection and try again.";
     if (e.code !== "missing" && e.code !== "noid") console.error(e);
     return;
   }
+  const BUILT = !!A.builtin;
   const NAME = A.name, WORDS = (A.words || []).slice().sort((a, b) => b.length - a.length);
+  if (!BUILT) {
   $("aname").textContent = NAME;
   $("alead").textContent = `A hand-drawn alphabet, one symbol for each letter${WORDS.length ? ", plus symbols for whole words" : ""}. Type English and it turns into ${NAME}; tap the symbols to read it back, or scan a picture of it. Send a letter in it to someone who has this link.`;
   $("asig").textContent = NAME.toLowerCase();
@@ -41,7 +46,8 @@
       if (err.code === "wrong-passphrase") $("editPass").select(); else console.error(err);
     }
   };
-  window.TT.setup({ words: WORDS });
+  }
+  window.TT.setup({ words: WORDS, tuned: !!A.tuned });
   window.track("alphabet_view", { alphabet_id: A.id });
   const LETTERS = "abcdefghijklmnopqrstuvwxyz";
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -119,8 +125,9 @@
   async function saveImage() {
     const text = src.value.trim();
     if (!text) return flash($("msg"), "Type something first");
-    await document.fonts.load(`108px ${FONT}`);
-    const k = 2, size = 108, lh = size * 1.5, pad = 70, maxW = 1100;
+    const size = A.encodeSize || 108;
+    await document.fonts.load(`${size}px ${FONT}`);
+    const k = 2, lh = size * 1.5, pad = 70, maxW = 1100;
     const cv = document.createElement("canvas"), x = cv.getContext("2d");
     x.font = `${size}px ${FONT}, "Space Grotesk", sans-serif`;
     const lines = wrap(x, text, maxW), from = sig();
@@ -287,11 +294,11 @@
     const d = new Date(), date = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     const locked = !!lp.value.trim();
     const frag = await Letter.pack({ text, from: lf.value.trim(), date, look: style === "night" ? "neon" : "paper", hue: neonHue() }, lp.value, locked ? lh.value.trim() : "");
-    const url = new URL("letter/", location.href); url.search = "?id=" + A.id; url.hash = frag;
+    const url = new URL("letter/", location.href); if (!BUILT) url.search = "?id=" + A.id; url.hash = frag;
     window.track("letter_link", { alphabet_id: A.id, locked });
     $("lurl").value = url.href; $("openL").href = url.href; $("linkout").hidden = false;
     $("lnote").textContent = (locked ? "Locked. The passphrase ignores capitals and extra spaces, and can't be recovered if forgotten. " : "Anyone with this link can open it. ")
-      + "The letter lives inside the link itself: only the alphabet is stored, never what you write."
+      + (BUILT ? "The letter lives inside the link itself: nothing is uploaded or stored." : "The letter lives inside the link itself: only the alphabet is stored, never what you write.")
       + (url.href.length > 6000 ? " It's a very long link; some chat apps may cut it short." : "");
     $("lurl").select();
   });
@@ -330,7 +337,8 @@
   document.fonts.load(`30px ${FONT}`).then(draw);
   window.TT && window.TT.ready();
 
-  // ---------- the font file
+  // ---------- the font file (a built-in alphabet's page links to its file instead)
+  if (!BUILT) {
   const kb = Math.max(1, Math.round(A.ttf.byteLength / 1024));
   const nd = (A.drawn || "").length;
   $("dlInfo").textContent = `${kb} KB · TrueType · ${nd} letter${nd === 1 ? "" : "s"}${WORDS.length ? ` and ${WORDS.length} word symbol${WORDS.length > 1 ? "s" : ""}` : ""}`;
@@ -341,4 +349,5 @@
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     window.track("font_download", { alphabet_id: A.id });
   });
+  }
 })();
